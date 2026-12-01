@@ -1439,6 +1439,21 @@
 
       /* وكيل الأسعار — «الأرخص» بلا مدينة في الرسالة: نستعمل سياق المحادثة (مدينة أو فندق آخر بطاقة) */
       if(AG_CHEAP_RE.test(msgN) && !hotelHit && !wantBook){
+        /* مسار صريح بمدينتين (تصحيح E1): «أرخص رحلة من X إلى Y» تُجاب بأرخص رحلة موثقة على المسار نفسه (باتجاهيه) قبل منطق المدينة الواحدة، وإلا ببطاقة البحث الحي للمسار نفسه */
+        if(cities.length >= 2 && wantFlight && !wantHotel){
+          var rfE = null;
+          [[cities[0], cities[1]], [cities[1], cities[0]]].forEach(function(pr){
+            FLIGHTS.forEach(function(f, i){
+              if(canonCityOf(f.from) === pr[0] && canonCityOf(f.to) === pr[1]){
+                var pE = cheapest(f.price, seedFor("flight", i), "flight", f.prov).price;
+                if(!rfE || pE < rfE.disp) rfE = {f: f, idx: i, disp: pE};
+              }
+            });
+          });
+          if(rfE){ agSayCard(agFill(S.flightIntro, {city: rfE.f.to}), agFlightCard(rfE, S), agPlainFlight(rfE, S)); return; }
+          agSayCard(agFill(S.flightLive, {city: cities[1]}), agLiveFlightCard(cities[0], cities[1], S), "[بحث حي رحلة] " + cities[0] + " ← " + cities[1]);
+          return;
+        }
         var cc = cities[0] || (!country && !place ? AG_CTX.city : null);
         if(cc){
           /* النوع يغلب المدينة: «أرخص رحلة إلى X» بطاقة رحلة إلى X (أو بحثها الحي)، لا بطاقة فندق (تصحيح D2 — نفس نمط الفشل) */
