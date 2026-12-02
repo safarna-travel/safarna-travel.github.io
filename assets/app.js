@@ -295,9 +295,11 @@
 
   /* ---------- top-10 board: «أرخص 10 وجهات هذا الشهر» ----------
      نفس حوض مكتشف الميزانية bfPool() بالضبط (أرخص عرض لكل وجهة من FLIGHTS/HOTELS، بنفس البذور
-     ونفس أسعار البطاقات)، مرتّباً من الأرخص مع موازنة 5 رحلات + 5 فنادق ثم إكمال من الأرخص
-     المتبقي — والروابط تُبنى بنفس provURL، فلا سعر ولا رابط مخترع. تُعاد حسابها عند كل تحميل
-     وكل تغيير عملة، واسم الشهر في العنوان يُحسب من التاريخ الحالي عبر TOP10_STR. */
+     ونفس أسعار البطاقات)، مرتّباً كاملاً من الأرخص — رحلات وفنادق معاً بلا حصة ولا موازنة —
+     وأول 10 مداخل هي اللوحة (تصحيح 2026-12-02: كانت حصة 5+5 تُقصي فنادق أرخص من رحلات
+     معروضة، فصار الترتيب سعرياً صافياً) — والروابط تُبنى بنفس provURL، فلا سعر ولا رابط
+     مخترع. تُعاد حسابها عند كل تحميل وكل تغيير عملة، واسم الشهر في العنوان يُحسب من
+     التاريخ الحالي عبر TOP10_STR. */
   function renderTop10(){
     var grid = $("top10Grid"); if(!grid) return;
     var S = (typeof TOP10_STR !== "undefined") ? (TOP10_STR.ar || null) : null;
@@ -307,15 +309,7 @@
       $("top10Sub").textContent = S.sub;
     }
     var byPrice = function(a, b){ return a.priceDzd - b.priceDzd; };
-    var pool = bfPool();
-    var fList = pool.filter(function(e){ return e.kind === "flight"; }).sort(byPrice);
-    var hList = pool.filter(function(e){ return e.kind === "hotel"; }).sort(byPrice);
-    var list = fList.slice(0, 5).concat(hList.slice(0, 5));
-    if(list.length < 10){
-      var rest = fList.slice(5).concat(hList.slice(5)).sort(byPrice);
-      list = list.concat(rest.slice(0, 10 - list.length));
-    }
-    list.sort(byPrice);
+    var list = bfPool().sort(byPrice).slice(0, 10);
     grid.innerHTML = list.slice(0, 10).map(function(e, i){
       var off = Math.round((1 - fmtN(e.priceDzd) / fmtN(e.oldDzd)) * 100);
       return '<a class="deal-card" href="' + provURL(e.prov, e.kind, e.ctx) + '" target="_blank" rel="sponsored noopener" aria-label="المرتبة ' + (i + 1) + ' من أرخص 10 وجهات: ' + e.title + '">' +
