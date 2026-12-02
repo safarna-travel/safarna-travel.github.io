@@ -137,6 +137,7 @@
   .deal-img{position:relative;height:132px}
   .deal-img img{width:100%;height:100%;object-fit:cover}
   .off-badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--deal);color:#fff;font-weight:900;font-size:13.5px;padding:4px 10px;border-radius:8px}
+  .rank-badge{position:absolute;top:10px;inset-inline-end:10px;background:#f59e0b;color:#231303;font-weight:900;font-size:14px;padding:4px 10px;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.28)}
   .deal-body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:3px;flex:1}
   .deal-body .route-name{font-weight:900;font-size:16.5px;line-height:1.4}
   .deal-body .who{color:var(--muted);font-size:13.5px}

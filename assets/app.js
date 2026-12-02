@@ -293,6 +293,39 @@
     });
   })();
 
+  /* ---------- top-10 board: «أرخص 10 وجهات هذا الشهر» ----------
+     نفس حوض مكتشف الميزانية bfPool() بالضبط (أرخص عرض لكل وجهة من FLIGHTS/HOTELS، بنفس البذور
+     ونفس أسعار البطاقات)، مرتّباً من الأرخص مع موازنة 5 رحلات + 5 فنادق ثم إكمال من الأرخص
+     المتبقي — والروابط تُبنى بنفس provURL، فلا سعر ولا رابط مخترع. تُعاد حسابها عند كل تحميل
+     وكل تغيير عملة، واسم الشهر في العنوان يُحسب من التاريخ الحالي عبر TOP10_STR. */
+  function renderTop10(){
+    var grid = $("top10Grid"); if(!grid) return;
+    var S = (typeof TOP10_STR !== "undefined") ? (TOP10_STR.ar || null) : null;
+    if(S){
+      var now = new Date();
+      $("top10Title").textContent = S.title + " — " + S.months[now.getMonth()] + " " + now.getFullYear();
+      $("top10Sub").textContent = S.sub;
+    }
+    var byPrice = function(a, b){ return a.priceDzd - b.priceDzd; };
+    var pool = bfPool();
+    var fList = pool.filter(function(e){ return e.kind === "flight"; }).sort(byPrice);
+    var hList = pool.filter(function(e){ return e.kind === "hotel"; }).sort(byPrice);
+    var list = fList.slice(0, 5).concat(hList.slice(0, 5));
+    if(list.length < 10){
+      var rest = fList.slice(5).concat(hList.slice(5)).sort(byPrice);
+      list = list.concat(rest.slice(0, 10 - list.length));
+    }
+    list.sort(byPrice);
+    grid.innerHTML = list.slice(0, 10).map(function(e, i){
+      var off = Math.round((1 - fmtN(e.priceDzd) / fmtN(e.oldDzd)) * 100);
+      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, e.ctx) + '" target="_blank" rel="sponsored noopener" aria-label="المرتبة ' + (i + 1) + ' من أرخص 10 وجهات: ' + e.title + '">' +
+        '<span class="deal-img"><img src="' + e.img + '" alt="' + e.title + '" loading="lazy" decoding="async" /><span class="off-badge">−' + off + '% عند أرخص مزوّد</span><span class="rank-badge" aria-hidden="true">#' + (i + 1) + '</span></span>' +
+        '<span class="deal-body"><span class="route-name">' + e.title + '</span><span class="who">' + e.who + '</span>' +
+        '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">ابتداءً من</span> ' + fmt(e.priceDzd) + '</span><span class="old">' + fmt(e.oldDzd) + '</span>' +
+        '<span class="via">الأرخص عند ' + e.prov + ' — وفّرت ' + fmtDiff(e.oldDzd, e.priceDzd) + ' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span></span></a>';
+    }).join("");
+  }
+
   /* ---------- dates ---------- */
   function iso(dt){ return dt.toISOString().slice(0,10); }
   var today = new Date(); var go = new Date(today); go.setDate(go.getDate()+14);
@@ -725,7 +758,7 @@
     document.querySelectorAll("[data-price-old]").forEach(function(el){ el.textContent = fmt(parseInt(el.getAttribute("data-price-old"),10)); });
     var v = parseInt($("maxPrice").value,10);
     $("maxPriceLabel").textContent = v>=250000 ? "الكل" : ("حتى " + fmt(v));
-    renderDeals(); renderDests(); renderBudget(); runSearch(false);
+    renderDeals(); renderDests(); renderBudget(); renderTop10(); runSearch(false);
   });
 
   /* رابط «فندق الأسبوع» (دبي) ديناميكي: يُبنى بنفس صيغة hotelURL — الوجهة + تاريخا الدخول والخروج + عدد المسافرين الحاليون، ويُحدَّث عند كل تغيير */
@@ -940,7 +973,7 @@
   /* init */
   document.querySelectorAll("[data-price]").forEach(function(el){ el.textContent = fmt(parseInt(el.getAttribute("data-price"),10)); });
   document.querySelectorAll("[data-price-old]").forEach(function(el){ el.textContent = fmt(parseInt(el.getAttribute("data-price-old"),10)); });
-  renderDeals(); renderDests(); renderBudget();
+  renderDeals(); renderDests(); renderBudget(); renderTop10();
   renderDirectory();
   $("dirFilter").addEventListener("input", function(){ applyDirFilter(this.value); });
   (function buildDatalist(){
