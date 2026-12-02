@@ -1891,3 +1891,18 @@
     });
   });
 })();
+
+/* ============ gift greeter: التميمة تعرض قسم الهدايا مرة واحدة في الجلسة ============ */
+(function(){
+  var KEY = "sfGiftGreet1";
+  try{ if(window.sessionStorage && sessionStorage.getItem(KEY)) return; }catch(e){}
+  var bubble = document.getElementById("giftBubble");
+  if(!bubble) return;
+  function mark(){ try{ sessionStorage.setItem(KEY, "1"); }catch(e){} }
+  function hide(){ bubble.hidden = true; mark(); }
+  var closeBtn = document.getElementById("giftBubbleClose");
+  if(closeBtn) closeBtn.addEventListener("click", hide);
+  var cta = document.getElementById("giftBubbleCta");
+  if(cta) cta.addEventListener("click", hide);
+  window.setTimeout(function(){ bubble.hidden = false; mark(); }, 3000);
+})();
