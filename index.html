@@ -226,6 +226,30 @@
   </div>
 </div>
 
+<style>
+.hero-video{background:linear-gradient(180deg,#fdf8f2,#ffffff);padding:34px 0 10px}
+.hero-video .hv-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.hero-video .hv-head img{border-radius:10px;flex:none}
+.hero-video .hv-head h2{font-size:clamp(20px,3.4vw,28px);margin:0}
+.hero-video .hv-card{max-width:430px;margin:0 auto;background:#111;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(42,20,8,.28)}
+.hero-video video{display:block;width:100%;height:auto;max-height:600px;background:#000}
+.hero-video .hv-cap{max-width:640px;margin:14px auto 0;text-align:center;color:#44403c;font-size:15px;line-height:1.7}
+.hero-video .hv-credit{max-width:640px;margin:6px auto 0;text-align:center;color:#78716c;font-size:13px}
+</style>
+<section class="hero-video" id="heroVideo" aria-label="Taghit — Algerian Sahara">
+  <div class="wrap">
+    <div class="hv-head"><img src="assets/logo-safarna.png" alt="سفرنا — SAFARNA" width="44" height="44" /><h2 class="hv-i18n" data-en="From the field — Taghit, jewel of the Algerian Sahara" data-fr="Depuis le terrain — Taghit, joyau du Sahara algérien" data-es="Desde el terreno — Taghit, joya del Sáhara argelino" data-ru="С места событий — Тагит, жемчужина алжирской Сахары">من الميدان — تاغيت، جوهرة الصحراء الجزائرية</h2></div>
+    <figure class="hv-card">
+      <video controls preload="none" playsinline poster="assets/taghit-poster.jpg" width="720" height="1280">
+        <source src="assets/taghit.mp4" type="video/mp4" />
+      </video>
+    </figure>
+    <p class="hv-cap hv-i18n" data-en="Across the great dunes of Taghit — a quad excursion at dusk in the red oasis of the Algerian Sahara." data-fr="À travers les grandes dunes de Taghit — une excursion en quad au crépuscule dans l'oasis rouge du Sahara algérien." data-es="A través de las grandes dunas de Taghit: una excursión en quad al atardecer en el oasis rojo del Sáhara argelino." data-ru="Через великие дюны Тагита — экскурсия на квадроциклах на закате в красном оазисе алжирской Сахары.">عبر الكثبان الكبيرة في تاغيت — جولة بالكواد عند الغروب في واحة الصحراء الجزائرية الحمراء.</p>
+    <p class="hv-credit hv-i18n" data-en="Video: © Ïslämë Baïchë — via Facebook." data-fr="Vidéo : © Ïslämë Baïchë — via Facebook." data-es="Vídeo: © Ïslämë Baïchë — vía Facebook." data-ru="Видео: © Ïslämë Baïchë — через Facebook.">الفيديو: © Ïslämë Baïchë — عبر فيسبوك.</p>
+  </div>
+</section>
+<script>(function(){try{var l=(navigator.language||"ar").slice(0,2).toLowerCase();if(l==="ar")return;var els=document.querySelectorAll(".hv-i18n");for(var i=0;i<els.length;i++){var t=els[i].getAttribute("data-"+l);if(t)els[i].textContent=t;}}catch(e){}})();</script>
+
 <div class="trust">
   <div class="wrap trust-in">
     <div class="trust-item">
