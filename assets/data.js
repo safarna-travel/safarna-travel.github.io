@@ -1227,7 +1227,10 @@ var AG_COUPONS = [
     {code: "GoFukuoka2", prov: "Expedia", b: "¥3,000 off per person per night at select Fukuoka hotels — 2 adults, min. spend ¥12,000, international visitors only"},
     {code: "GoFukuoka3", prov: "Expedia", b: "¥3,000 off per person per night at select Fukuoka hotels — 3 adults, min. spend ¥18,000, international visitors only"},
     {code: "GoFukuoka4", prov: "Expedia", b: "¥3,000 off per person per night at select Fukuoka hotels — 4 adults, international visitors only"},
-    {code: "BOCCHEERS", prov: "Hotels.com", b: "25% off eligible hotel-only bookings of 4–7 nights — BOC Cheers Visa Infinite Card (Hong Kong), until 2027-02-04"}
+    {code: "BOCCHEERS", prov: "Hotels.com", b: "25% off eligible hotel-only bookings of 4–7 nights — BOC Cheers Visa Infinite Card (Hong Kong), until 2027-02-04"},
+    {code: "Lucky Ticket", prov: "Travelpayouts × Safarna", b: "Free partner draw — bookings made via Safarna's links by 2026-12-13 (3+ bookings) enter Safarna into a free draw for 3 prizes of $500 (draw on 2026-12-14); a win would fund the first free trip of the future Safarna Initiative — no visitor draw is open now and no trip is promised; official campaign page: landings.travelpayouts.com/en/bf26; verified 2026-12-02"},
+    {code: "Eskimo free eSIM", prov: "Eskimo", b: "500MB free travel eSIM usable in 111+ countries — no credit card and no purchase required, data never expires and simply stops when used up (no auto-charge); claim on the official page eskimo.travel/en/free-esim; verified 2026-12-02"},
+    {code: "Jetpac Eterna", prov: "Jetpac", b: "Lifetime free eSIM — 100MB free data per trip, up to 4 trips a year, plus unlimited WhatsApp, Google Maps, Uber and Grab after the data runs out; eligible trips at least 2 months apart; claim on the official page jetpacglobal.com/eterna; verified 2026-12-02"}
   ];
 
 /* ===== شركاء سفرنا — دليل الوكالات الموثقة (static snapshot from shrk-sfrn app, 2026-12-02) ===== */
