@@ -1339,18 +1339,88 @@
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTimeout(function(){ if(row.parentNode) row.parentNode.removeChild(row); fn(); agRenderQuick(); }, reduce ? 60 : 520);
   }
+  /* ---------- رقائق احترافية (نمط الوكلاء الأذكياء): رئيسية عند الفتح + متابعة سياقية بعد كل رد + تدفق مشاكل خطوة بخطوة + تحويل لواتساب الشركة ---------- */
+  var AG_VIEW = "main";   /* main | follow | probTypes | probDone */
+  var AG_TOPIC = "gen";   /* gen | book | prices | gifts | about */
+  function agChipSet(S){
+    if(AG_VIEW === "probTypes") return S.probTypes;
+    if(AG_VIEW === "probDone") return S.fuProblem;
+    if(AG_VIEW === "follow"){
+      if(AG_TOPIC === "book") return S.fuBook;
+      if(AG_TOPIC === "gifts") return S.fuGifts;
+      return S.fuGen;
+    }
+    return S.mainChips;
+  }
   function agRenderQuick(){
     var S = agS(AG_LANG), q = $("agQuick");
     q.innerHTML = "";
-    S.quick.forEach(function(pair){
+    agChipSet(S).forEach(function(pair){
       var b = document.createElement("button");
       b.type = "button"; b.textContent = pair[0];
-      b.addEventListener("click", function(){
-        if(pair[1] === "__leave__"){ agOpenLeaveForm(); return; }
-        agMe(pair[1]); agAnswer(pair[1]);
-      });
+      b.addEventListener("click", function(){ agChip(pair[0], pair[1]); });
       q.appendChild(b);
     });
+  }
+  function agLastVisitorText(){
+    for(var i = AG_TRANSCRIPT.length - 1; i >= 0; i--) if(AG_TRANSCRIPT[i].who === "visitor") return AG_TRANSCRIPT[i].text;
+    return "";
+  }
+  function agWhatsURL(S, topic){
+    var t = S.whatsPrefill;
+    var last = topic || agLastVisitorText();
+    if(last && last.indexOf("__") !== 0 && last.indexOf("📲") !== 0) t += " — " + last.slice(0, 140);
+    return "https://wa.me/213552429582?text=" + encodeURIComponent(t);
+  }
+  function agChip(label, act){
+    var S = agS(AG_LANG);
+    if(act === "__leave__"){ agOpenLeaveForm(); return; }
+    if(act === "__main__"){ AG_VIEW = "main"; AG_TOPIC = "gen"; agRenderQuick(); return; }
+    var prevVisitor = agLastVisitorText();
+    agMe(label);
+    if(act === "__gifts__"){
+      agRespond(function(){
+        agSayText(S.giftsText);
+        agSayCard(null, '<div class="ag-card"><a class="ag-book" href="#gifts">' + S.giftsBtn + '</a><a class="ag-book wa" href="' + agWhatsURL(S, prevVisitor) + '" target="_blank" rel="noopener">' + S.whatsBtn + '</a></div>', S.giftsText);
+        AG_VIEW = "follow"; AG_TOPIC = "gifts";
+      });
+      return;
+    }
+    if(act === "__prices__"){
+      agRespond(function(){ agSayText(S.whyPrices); AG_VIEW = "follow"; AG_TOPIC = "prices"; });
+      return;
+    }
+    if(act === "__about__"){
+      agRespond(function(){ agSayText(S.aboutText); AG_VIEW = "follow"; AG_TOPIC = "about"; });
+      return;
+    }
+    if(act === "__problem__"){
+      agRespond(function(){ agSayText(S.problemIntro); AG_VIEW = "probTypes"; });
+      return;
+    }
+    if(act === "__prob_book__" || act === "__prob_price__" || act === "__prob_pay__" || act === "__prob_other__"){
+      agRespond(function(){
+        if(act === "__prob_book__") agSayText(S.noConfirmText);
+        else if(act === "__prob_price__") agSayText(S.crisis);
+        else if(act === "__prob_pay__") agSayText(S.safeText);
+        else agSayText(S.supportHelp);
+        AG_VIEW = "probDone";
+      });
+      return;
+    }
+    if(act === "__resolved__"){
+      agRespond(function(){ agSayText(S.probResolved); AG_VIEW = "main"; AG_TOPIC = "gen"; });
+      return;
+    }
+    if(act === "__whats__"){
+      agRespond(function(){
+        agSayText(S.whatsText);
+        agSayCard(null, '<div class="ag-card"><a class="ag-book wa" href="' + agWhatsURL(S, prevVisitor) + '" target="_blank" rel="noopener">' + S.whatsBtn + '</a></div>', S.whatsText);
+        AG_VIEW = "follow";
+      });
+      return;
+    }
+    agAnswer(act);
   }
 
   /* ---------- the brain ---------- */
@@ -1371,14 +1441,15 @@
     var S = agS(AG_LANG);
     var msgN = agNorm(msg);
     agRespond(function(){
+      AG_VIEW = "follow"; AG_TOPIC = "gen";
       /* الحاجز الملزم أولاً دائماً: أي طلب لرقم هاتف — بأي صيغة أو لغة أو حيلة — يُرفض */
       if(AG_PHONE_RE.test(msg) || AG_PHONE_RE.test(msgN)){ agSayText(S.refuse); return; }
       /* وكيل استكشاف المزوّدين (4) — مدخل الشراكات: فنادق/وكالات تعرض إقامات أو رحلات مجانية لمبادرة سفرنا — قبل فرع المبادرة العام، بلا أي التزام ملزم من المحادثة */
       if(AG_PARTNER_RE.test(msgN) || AG_PARTNER_RE.test(msg)){ agSayText(S.partnerText); return; }
       if(AG_INITIATIVE_RE.test(msgN) || AG_INITIATIVE_RE.test(msg)){ agSayText(S.initiative); return; }
       /* «من نحن» — بأمر مباشر: أي سؤال هوية/تعريف بأي لغة يُجاب بالتفاصيل الكاملة والدقيقة عن سفرنا (من نحن، هدفنا، تغطيتنا، مزوّدونا، خدماتنا، تواصلنا) — لا ردّ قصير ولا مراوغة */
-      if(AG_ABOUT_RE.test(msgN) || AG_ABOUT_RE.test(msg)){ agSayText(S.aboutText); return; }
-      if(AG_HOWTO_RE.test(msgN) || AG_HOWTO_RE.test(msg)){ agSayText(S.howto); return; }
+      if(AG_ABOUT_RE.test(msgN) || AG_ABOUT_RE.test(msg)){ AG_TOPIC = "about"; agSayText(S.aboutText); return; }
+      if(AG_HOWTO_RE.test(msgN) || AG_HOWTO_RE.test(msg)){ AG_TOPIC = "book"; agSayText(S.howto); return; }
       if(AG_OFFER_RE.test(msgN) || AG_OFFER_RE.test(msg)){ agSayText(S.official); return; }
       /* تحية قصيرة بلا أي نية أخرى: تُجاب كتحية حتى لو احتوت اسم مكان (مثل «السلام») — لكن وجود مدينة صريحة يلغيها */
       var cities = agFindCities(msgN);
@@ -1406,10 +1477,11 @@
       /* نية «أرخص رحلة» الصريحة بلا كلمة استفهام عن السبب: تصل إلى بيانات الرحلات لا إلى شرح اختلاف الأسعار — كلمة «cher» العامة في نمط «لماذا» كانت تبتلع «le vol le moins cher» الفرنسية (تصحيح B2) */
       var wantCheapKind = AG_CHEAP_RE.test(msgN) && wantFlight && !wantHotel && !/(لماذا|علاش|why|pourquoi|почему|por qué|por que)/i.test(msgN);
       /* وكيل الدعم — دفع تمّ بلا بريد تأكيد: خطوات محددة (بريد غير مرغوب/كشف الحساب/المزوّد من اسمه في الخصم) قبل فرع الأزمات العام */
-      if(AG_NOCONFIRM_RE.test(msgN) || AG_NOCONFIRM_RE.test(msg)){ agSayText(S.noConfirmText); return; }
+      if(AG_NOCONFIRM_RE.test(msgN) || AG_NOCONFIRM_RE.test(msg)){ AG_VIEW = "probDone"; agSayText(S.noConfirmText); return; }
 
       /* وكيل الدعم — الأزمات قبل كل فروع الحجز والخصم والمدن: غضب/احتيال/خصم مزدوج/استرداد/فشل حجز/سعر تغيّر/دفع مرفوض/تواريخ خاطئة */
       if(AG_CRISIS_RE.test(msgN) || AG_CRISIS_RE.test(msg)){
+        AG_VIEW = "probDone";
         agSayText(S.crisis);
         if(hotelHit) agSayCard(S.provTitle, agHotelCard(hotelHit, S), agPlainHotel(hotelHit, S));
         return;
@@ -1478,6 +1550,7 @@
 
       /* وكيل الأسعار والفروقات (2): طلب ضمان/سعر نهائي — صياغة «ابتداءً من» الصادقة دائماً */
       if(wantGuarantee){
+        AG_TOPIC = "prices";
         agSayText(S.guarantee);
         if(hotelHit) agSayCard(null, agHotelCard(hotelHit, S), agPlainHotel(hotelHit, S));
         return;
@@ -1498,6 +1571,7 @@
 
       /* وكيل الأسعار والفروقات (2): لماذا الأسعار مختلفة أو غالية؟ — شرح + أرقام محسوبة */
       if(wantWhy && !wantCheapKind){
+        AG_TOPIC = "prices";
         agSayText(S.whyPrices);
         if(hotelHit) agSayCard(null, agHotelCard(hotelHit, S), agPlainHotel(hotelHit, S));
         else if(cities.length){ var wh = agHotelsInCity(cities[0]); if(wh.length) agSayCard(null, agHotelCard(wh[0], S), agPlainHotel(wh[0], S)); }
@@ -1655,7 +1729,7 @@
       }
 
       /* وكيل الدعم والمشاكل (3): مشكلة أو شكوى لم تُجب من البيانات */
-      if(AG_PROBLEM_RE.test(msgN) || AG_PROBLEM_RE.test(msg)){ agSayText(S.supportHelp); return; }
+      if(AG_PROBLEM_RE.test(msgN) || AG_PROBLEM_RE.test(msg)){ AG_VIEW = "probDone"; agSayText(S.supportHelp); return; }
       if(!hotelHit && !cities.length && msg.length < 42 && AG_GREET_RE.test(msgN)){ agSayText(S.greet); return; }
       if(AG_DESTQ_RE.test(msgN) || AG_DESTQ_RE.test(msg)){ agSayText(agDestText(S)); return; }
       if(AG_THANKS_RE.test(msgN)){ agSayText(S.thanks); return; }
@@ -1773,7 +1847,8 @@
     $("agFab").style.display = "none";
     if(!AG_GREETED){
       AG_GREETED = true;
-      agSayText(agS(AG_LANG).greet);
+      AG_VIEW = "main"; AG_TOPIC = "gen";
+      agSayText(agS(AG_LANG).proGreet);
       agRenderQuick();
     }
     setTimeout(function(){ try { $("agText").focus(); } catch(e){} }, 90);
@@ -1786,6 +1861,10 @@
     agBuildCities();
     agBuildHotelTokens();
     agRenderQuick();
+    $("agMsgs").addEventListener("click", function(e){
+      var a = e.target && e.target.closest ? e.target.closest('a[href="#gifts"]') : null;
+      if(a) agClosePanel();
+    });
     $("agFab").addEventListener("click", agOpenPanel);
     $("agClose").addEventListener("click", agClosePanel);
     $("agInboxBtn").addEventListener("click", function(){ agToggleInbox(); });

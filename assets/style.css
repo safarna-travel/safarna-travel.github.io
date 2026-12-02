@@ -448,6 +448,8 @@
   .ag-book{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:900;font-size:15px;border-radius:9px;padding:11px;margin-top:9px;min-height:46px}
   .ag-book:hover{background:var(--blue-dark)}
   .ag-book.alt{background:var(--green)}
+  .ag-book.wa{background:#1faa55}
+  .ag-book.wa:hover{background:#178a45}
   .ag-honest{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.55}
   .ag-typing{display:inline-flex;gap:4px;padding:13px 14px}
   .ag-typing i{width:8px;height:8px;border-radius:50%;background:#9db4c0;display:block;animation:agblink 1.1s infinite}
