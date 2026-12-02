@@ -1302,7 +1302,7 @@
       /* وكيل استكشاف المزوّدين (4) — مدخل الشراكات: فنادق/وكالات تعرض إقامات أو رحلات مجانية لمبادرة سفرنا — قبل فرع المبادرة العام، بلا أي التزام ملزم من المحادثة */
       if(AG_PARTNER_RE.test(msgN) || AG_PARTNER_RE.test(msg)){ agSayText(S.partnerText); return; }
       if(AG_INITIATIVE_RE.test(msgN) || AG_INITIATIVE_RE.test(msg)){ agSayText(S.initiative); return; }
-      /* «من نحن» — بأمر فوزي المباشر: أي سؤال هوية/تعريف بأي لغة يُجاب بالتفاصيل الكاملة والدقيقة عن سفرنا (من نحن، هدفنا، تغطيتنا، مزوّدونا، خدماتنا، تواصلنا) — لا ردّ قصير ولا مراوغة */
+      /* «من نحن» — بأمر مباشر: أي سؤال هوية/تعريف بأي لغة يُجاب بالتفاصيل الكاملة والدقيقة عن سفرنا (من نحن، هدفنا، تغطيتنا، مزوّدونا، خدماتنا، تواصلنا) — لا ردّ قصير ولا مراوغة */
       if(AG_ABOUT_RE.test(msgN) || AG_ABOUT_RE.test(msg)){ agSayText(S.aboutText); return; }
       if(AG_HOWTO_RE.test(msgN) || AG_HOWTO_RE.test(msg)){ agSayText(S.howto); return; }
       if(AG_OFFER_RE.test(msgN) || AG_OFFER_RE.test(msg)){ agSayText(S.official); return; }
