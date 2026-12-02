@@ -239,6 +239,26 @@
 
 <main class="wrap">
 
+  <section id="budget">
+    <div class="sec-head"><h2>💰 وين تسافر بميزانيتك؟</h2></div>
+    <p class="sec-sub">حدّد ميزانيتك — ونوريك أرخص الوجهات اللي تقدر عليها من عروض الموقع، مرتّبة من الأرخص للأغلى.</p>
+    <div class="bf-controls">
+      <div class="bf-slider-row">
+        <label for="bfRange">ميزانيتك: <b id="bfVal">200 €</b></label>
+        <input type="range" id="bfRange" min="25" max="1000" step="5" value="200" aria-label="شريط تمرير الميزانية" />
+        <span class="bf-numwrap"><input type="number" id="bfNum" min="0" max="10000" step="5" value="200" aria-label="قيمة الميزانية" /> <span id="bfCur">€</span></span>
+      </div>
+      <div class="bf-seg" role="group" aria-label="نوع العروض">
+        <button type="button" data-bf="all" aria-pressed="true">الكل</button>
+        <button type="button" data-bf="flight" aria-pressed="false">✈️ رحلات</button>
+        <button type="button" data-bf="hotel" aria-pressed="false">🏨 فنادق</button>
+      </div>
+    </div>
+    <div class="deals" id="bfGrid"></div>
+    <div class="dir-empty" id="bfEmpty" style="display:none">ما لقينا حتى وجهة في هذه الميزانية — زيد شوية في الميزانية وتظهر لك وجهات أكثر 😊</div>
+    <p class="sec-sub bf-note">الأسعار «ابتداءً من» للمقارنة — السعر النهائي يُؤكَّد عند المزوّد.</p>
+  </section>
+
   <section id="compare">
     <div class="cmp-explain">
       <div>
