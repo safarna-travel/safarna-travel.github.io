@@ -924,6 +924,7 @@
   .pc-call{background:#14743c;color:#fff;text-decoration:none;font-weight:800;font-size:14px;border-radius:10px;padding:8px 14px}
   .pc-wa{background:var(--bg2);color:var(--ink);border:1px solid var(--line2);text-decoration:none;font-weight:800;font-size:13.5px;border-radius:10px;padding:8px 13px}
   .partners-note{margin-top:14px;font-size:13px}
+  .svc-card a.svc-cta{text-decoration:none;display:inline-block;text-align:center}
 
   /* Mascot — pure CSS/SVG welcome character at the hero entrance (zero image files) */
   .mascot{display:inline-block;width:56px;height:56px;margin-inline-start:10px;vertical-align:middle;pointer-events:none;animation:mascotBob 3.4s ease-in-out infinite}
