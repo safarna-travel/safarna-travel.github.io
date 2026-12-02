@@ -406,6 +406,12 @@
   .ag-panel{position:fixed;bottom:18px;inset-inline-end:18px;z-index:96;width:min(400px,calc(100vw - 20px));height:min(650px,calc(100dvh - 96px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:none;flex-direction:column;overflow:hidden}
   .ag-panel.open{display:flex}
   @media(max-width:560px){.ag-panel{bottom:0;inset-inline:0;width:100%;height:94dvh;border-radius:18px 18px 0 0}.ag-fab{bottom:14px;padding:0;width:56px;height:56px;min-height:56px;border-radius:50%;justify-content:center}.ag-fab>span:last-child{display:none}.ag-fab .ag-fab-ic{width:44px;height:44px}}
+  /* ============ زر واتساب عائم — تواصل مباشر مع رقم الشركة (الزاوية المقابلة لزر المحادثة) ============ */
+  .wa-fab{position:fixed;bottom:18px;inset-inline-start:18px;z-index:87;display:flex;align-items:center;gap:9px;background:#25D366;color:#fff;border-radius:999px;padding:9px 18px 9px 10px;box-shadow:var(--shadow);font-weight:900;font-size:15px;min-height:54px;line-height:1.25;text-align:start;text-decoration:none}
+  [dir="rtl"] .wa-fab{padding:9px 10px 9px 18px}
+  .wa-fab .wa-fab-ic{width:36px;height:36px;flex:none;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+  .wa-fab .wa-fab-ic svg{width:21px;height:21px;fill:#fff}
+  @media(max-width:560px){.wa-fab{bottom:14px;inset-inline-start:14px;padding:0;width:56px;height:56px;min-height:56px;border-radius:50%;justify-content:center}.wa-fab>span:last-child{display:none}.wa-fab .wa-fab-ic{width:44px;height:44px}}
   .ag-head{background:var(--navy);color:#fff;padding:11px 13px;display:flex;align-items:center;gap:10px;flex:none}
   .ag-ava{width:42px;height:42px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
   .ag-ava svg{width:22px;height:22px;fill:#fff}
