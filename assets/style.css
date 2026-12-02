@@ -122,6 +122,8 @@
   .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:4px;flex-wrap:wrap}
   h2{font-size:clamp(21px,4.4vw,27px);font-weight:900;margin:0}
   .sec-sub{color:var(--muted);margin:3px 0 18px;font-size:15px}
+  .about-body{max-width:840px}
+  .about-body p{margin:0 0 12px;line-height:1.95}
   .countdown{display:inline-flex;align-items:center;gap:8px;background:var(--deal-soft);color:var(--deal);font-weight:900;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid currentColor}
   .countdown b{font-variant-numeric:tabular-nums;letter-spacing:.5px}
 
