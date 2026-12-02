@@ -92,6 +92,7 @@
       <a href="#top">بحث</a>
       <a href="#world">دليل العالم</a>
       <a href="#couponsSec">الكوبونات</a>
+      <a href="#partners">شركاؤنا وخدماتنا</a>
       <a href="#compare">من نحن</a>
     </nav>
   </div>
@@ -455,6 +456,53 @@
     </div>
   </section>
 
+  <section id="partners">
+    <div class="sec-head"><h2>شركاؤنا وخدماتنا</h2></div>
+    <p class="sec-sub">وكالات سفر وسياحة جزائرية حقيقية — تواصل مع الشريك مباشرة على رقم عمله العلني، واطلب خدماتنا الإضافية: كل طلب يراجعه فريق سفرنا ويؤكّده معك بالهاتف قبل أي التزام. ما كان حتى دفع إلكتروني في هذه الخدمات حتى دروك.</p>
+    <div class="svc-grid">
+      <div class="svc-card">
+        <h3>🚗 حجز سيارة بسائق</h3>
+        <p>داخل المدينة، نقل من المطار وإليه، سائق بالساعة، رحلات بين المدن، ورحلات صحراء 4×4. خدمة بالطلب: ابعث وجهتك وتاريخك، والفريق يؤكّد التوفر والسعر بالهاتف.</p>
+        <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
+        <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:faouzi40000@gmail.com">faouzi40000@gmail.com</a></span>
+      </div>
+      <div class="svc-card">
+        <h3>📱 تعبئة رصيد الهاتف</h3>
+        <p>موبيليس، جيزي، أوريدو. خدمة بالطلب حالياً — ماشي تعبئة آلية فورية: ابعث الرقم والمبلغ بالدينار، والفريق يؤكّد طلبك ويعالجه معك خطوة بخطوة.</p>
+        <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
+        <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:faouzi40000@gmail.com">faouzi40000@gmail.com</a></span>
+      </div>
+      <div class="svc-card">
+        <h3>🎟️ تذاكر الفعاليات</h3>
+        <p>حفلات، مباريات، مسرح ومؤتمرات. ابعث اسم الفعالية والمدينة والتاريخ وعدد التذاكر، والفريق يؤكّد التوفر والسعر بالهاتف قبل الحجز.</p>
+        <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
+        <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:faouzi40000@gmail.com">faouzi40000@gmail.com</a></span>
+      </div>
+      <div class="svc-card">
+        <h3>📦 توصيل الطرود</h3>
+        <p>إرسال طرود بين الولايات. ابعث مدينة الانطلاق ومدينة الوصول ووصف الطرد ووزنه التقريبي، والفريق يؤكّد الإمكانية والسعر بالهاتف.</p>
+        <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
+        <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:faouzi40000@gmail.com">faouzi40000@gmail.com</a></span>
+      </div>
+      <div class="svc-card">
+        <h3>🏢 حلول الأساطيل للشركات</h3>
+        <p>سيارات و4×4 بسائقين أو بدونهم لمشاريع الشركات، خاصة في الجنوب والصحراء. ابعث عدد المركبات ونوعها ومنطقة العمل والمدة، والفريق يتواصل معك بدراسة طلبك.</p>
+        <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
+        <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:faouzi40000@gmail.com">faouzi40000@gmail.com</a></span>
+      </div>
+    </div>
+    <h3 class="partners-h">دليل الشركاء — وكالات موثّقة في كل الجزائر</h3>
+    <div class="partners-tools">
+      <input id="partnerSearch" type="search" placeholder="ابحث باسم الوكالة أو الخدمة…" autocomplete="off" aria-label="بحث في دليل الشركاء" />
+      <select id="partnerCity" aria-label="تصفية حسب المدينة"><option value="">كل المدن</option></select>
+      <select id="partnerProf" aria-label="تصفية حسب المهنة"><option value="">كل المهن</option></select>
+      <span class="count" id="partnersCount"></span>
+    </div>
+    <div class="partners-grid" id="partnersGrid"></div>
+    <div class="dir-empty" id="partnersEmpty" style="display:none">لا شركاء مطابقين — جرّب كلمة أخرى أو امسح المرشحات.</div>
+    <p class="sec-sub partners-note">الأرقام المعروضة هي أرقام العمل العلنية التي تنشرها الوكالات نفسها على صفحاتها. الشركاء الموسومون «✓ موثّق» تحقّق فريق سفرنا من بياناتهم من مصادرهم الرسمية بتاريخ 2 ديسمبر 2026؛ شريك واحد بلا وسام حتى دروك لأن رقمه مأخوذ من سجل مديرية السياحة الرسمي وفي انتظار التأكيد المباشر من وكالته — والملاحظة مكتوبة في بطاقته.</p>
+  </section>
+
   <section id="tips">
     <div class="sec-head"><h2>كيفاش تسافر أرخص؟</h2></div>
     <p class="sec-sub">حيل يستعملها المسافرون الأذكياء — والموقع يطبّقها لك تلقائياً.</p>
@@ -492,6 +540,7 @@
         <a href="#results">أفضل العروض</a>
         <a href="#guarantee">وعد أفضل سعر</a>
         <a href="#initiative">مبادرة سفرنا</a>
+        <a href="#partners">شركاؤنا وخدماتنا</a>
       </div>
       <div>
         <b>وجهات مطلوبة</b>

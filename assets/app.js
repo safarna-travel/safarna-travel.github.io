@@ -1760,3 +1760,57 @@
   })();
   agInit();
 })();
+
+/* ===== شركاء سفرنا: دليل الشركاء + خدمات بالطلب (Dec 2026) ===== */
+(function(){
+  var grid = document.getElementById("partnersGrid");
+  if(!grid || typeof PARTNERS === "undefined") return;
+  var searchEl = document.getElementById("partnerSearch"),
+      cityEl = document.getElementById("partnerCity"),
+      profEl = document.getElementById("partnerProf"),
+      emptyEl = document.getElementById("partnersEmpty"),
+      countEl = document.getElementById("partnersCount");
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
+  var cities = [], profs = [];
+  PARTNERS.forEach(function(p){
+    if(cities.indexOf(p.c) < 0) cities.push(p.c);
+    if(profs.indexOf(p.p) < 0) profs.push(p.p);
+  });
+  cities.sort(); profs.sort();
+  cities.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; cityEl.appendChild(o); });
+  profs.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; profEl.appendChild(o); });
+  function card(p){
+    var h = '<article class="partner-card">';
+    h += '<div class="pc-top"><h3>' + esc(p.n) + '</h3>' + (p.v ? '<span class="pc-badge">✓ موثّق</span>' : '') + '</div>';
+    h += '<p class="pc-prof">' + esc(p.p) + ' · ' + esc(p.c) + '</p>';
+    if(p.cov) h += '<p class="pc-cov">📍 ' + esc(p.cov) + '</p>';
+    if(p.d) h += '<p class="pc-desc">' + esc(p.d) + '</p>';
+    if(p.veh) h += '<p class="pc-veh">🚗 ' + esc(p.veh) + '</p>';
+    h += '<div class="pc-actions"><a class="pc-call" href="tel:' + esc(p.tel) + '" aria-label="اتصال بـ' + esc(p.n) + '">📞 <span dir="ltr">' + esc(p.ph) + '</span></a>';
+    if(p.wa) h += '<a class="pc-wa" href="https://wa.me/' + esc(p.wa) + '" target="_blank" rel="noopener">واتساب</a>';
+    h += '</div></article>';
+    return h;
+  }
+  function render(){
+    var q = (searchEl.value || "").trim(), c = cityEl.value, pr = profEl.value;
+    var list = PARTNERS.filter(function(p){
+      if(c && p.c !== c) return false;
+      if(pr && p.p !== pr) return false;
+      if(q && (p.n + " " + p.p + " " + p.c + " " + (p.cov||"") + " " + (p.d||"")).indexOf(q) < 0) return false;
+      return true;
+    });
+    grid.innerHTML = list.map(card).join("");
+    if(countEl) countEl.textContent = list.length + " / " + PARTNERS.length + " شريك";
+    if(emptyEl) emptyEl.style.display = list.length ? "none" : "block";
+  }
+  searchEl.addEventListener("input", render);
+  cityEl.addEventListener("change", render);
+  profEl.addEventListener("change", render);
+  render();
+  document.querySelectorAll("[data-open-chat]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var fab = document.getElementById("agFab");
+      if(fab) fab.click();
+    });
+  });
+})();
