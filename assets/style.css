@@ -45,6 +45,7 @@
   .head-in{display:flex;align-items:center;gap:14px;padding:14px 0 10px;flex-wrap:wrap}
   .brand{font-size:24px;font-weight:900;color:#fff;text-decoration:none;display:flex;align-items:center;gap:9px;line-height:1}
   .brand svg{width:27px;height:27px;flex:none}
+  .brand-logo{width:34px;height:34px;flex:none;border-radius:50%;object-fit:cover}
   .brand small{font-size:11px;font-weight:700;color:var(--navy-ink);display:block;letter-spacing:.4px;margin-top:3px}
   .head-in .spacer{flex:1}
   .head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
