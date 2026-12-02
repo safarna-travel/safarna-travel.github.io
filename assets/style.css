@@ -937,3 +937,16 @@
   @keyframes mascotWave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-16deg)}}
   @media (max-width:640px){.mascot{width:44px;height:44px;margin-inline-start:6px}}
   @media (prefers-reduced-motion:reduce){.mascot,.mascot .m-arm{animation:none}}
+
+  /* ============ budget finder: وين تسافر بميزانيتك؟ ============ */
+  .bf-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:14px 16px;margin:4px 0 14px}
+  .bf-slider-row{display:flex;align-items:center;gap:12px;flex:1;min-width:min(100%,340px);flex-wrap:wrap}
+  .bf-slider-row label{font-weight:800;white-space:nowrap}
+  .bf-slider-row label b{color:var(--blue)}
+  .bf-slider-row input[type="range"]{accent-color:var(--blue);flex:1;min-width:120px}
+  .bf-numwrap{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+  .bf-numwrap input{width:92px;border:1.5px solid var(--line2);border-radius:9px;padding:8px 10px;font-family:inherit;font-weight:800;font-size:15px;background:var(--card);color:var(--ink)}
+  .bf-seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:3px;gap:2px}
+  .bf-seg button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14px;border-radius:6px;padding:7px 14px;min-height:38px}
+  .bf-seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+  .bf-note{margin-top:10px}
