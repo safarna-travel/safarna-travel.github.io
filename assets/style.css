@@ -289,6 +289,9 @@
   footer a{color:var(--navy-ink);text-decoration:none;display:block;padding:4px 0;min-height:32px}
   footer a:hover{color:#fff}
   footer .fine{border-top:1px solid rgba(255,255,255,.15);margin-top:20px;padding-top:14px;font-size:13px}
+  .co-head{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .co-head b{margin-bottom:0}
+  .co-logo{border-radius:50%;flex:none;display:block}
 
   /* modal */
   .modal-back{position:fixed;inset:0;background:rgba(4,22,34,.62);z-index:80;display:none;align-items:flex-end;justify-content:center}
