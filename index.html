@@ -231,15 +231,18 @@
 .hero-video .hv-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .hero-video .hv-head img{border-radius:10px;flex:none}
 .hero-video .hv-head h2{font-size:clamp(20px,3.4vw,28px);margin:0}
-.hero-video .hv-row{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
-.hero-video .hv-item{flex:0 1 300px;max-width:300px}
-.hero-video .hv-item.featured{flex-basis:400px;max-width:400px}
-.hero-video .hv-card{margin:0;background:#111;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(42,20,8,.28)}
-.hero-video video{display:block;width:100%;height:auto;max-height:600px;background:#000}
-.hero-video .hv-item.featured video{max-height:640px}
+.hero-video .hv-row{display:flex;flex-wrap:nowrap;gap:18px;justify-content:center;align-items:flex-start}
+.hero-video .hv-item{flex:1 1 0;min-width:0;max-width:300px}
+.hero-video .hv-item.featured{flex:1 1 0;min-width:0;max-width:300px}
+.hero-video .hv-card{position:relative;margin:0;background:#111;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(42,20,8,.28)}
+.hero-video video{display:block;width:100%;height:auto;max-height:540px;background:#000}
+.hero-video .hv-fs{position:absolute;top:10px;inset-inline-end:10px;z-index:3;width:38px;height:38px;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.hero-video .hv-fs:hover{background:rgba(0,0,0,.78)}
+.hero-video .hv-card:fullscreen{background:#000;display:flex;align-items:center;justify-content:center}
+.hero-video .hv-card:fullscreen video{width:100%;height:100%;max-height:100vh;object-fit:contain}
 .hero-video .hv-cap{margin:12px auto 0;text-align:center;color:#44403c;font-size:14.5px;line-height:1.7}
 .hero-video .hv-credit{margin:5px auto 0;text-align:center;color:#78716c;font-size:12.5px}
-@media (max-width:760px){.hero-video .hv-item,.hero-video .hv-item.featured{flex-basis:100%;max-width:400px}}
+@media (max-width:760px){.hero-video .hv-row{flex-direction:column;align-items:center}.hero-video .hv-item,.hero-video .hv-item.featured{flex:none;width:100%;max-width:400px}}
 </style>
 <section class="hero-video" id="heroVideo" aria-label="Taghit and Djanet — Algerian Sahara">
   <div class="wrap">
@@ -250,6 +253,7 @@
           <video controls preload="none" playsinline poster="assets/taghit-poster.jpg" width="720" height="1280">
             <source src="assets/taghit.mp4" type="video/mp4" />
           </video>
+          <button type="button" class="hv-fs" aria-label="تكبير أو تصغير الفيديو — Enlarge / shrink video">⛶</button>
         </figure>
         <p class="hv-cap hv-i18n" data-en="Across the great dunes of Taghit — a quad excursion at dusk in the red oasis of the Algerian Sahara." data-fr="À travers les grandes dunes de Taghit — une excursion en quad au crépuscule dans l'oasis rouge du Sahara algérien." data-es="A través de las grandes dunas de Taghit: una excursión en quad al atardecer en el oasis rojo del Sáhara argelino." data-ru="Через великие дюны Тагита — экскурсия на квадроциклах на закате в красном оазисе алжирской Сахары.">عبر الكثبان الكبيرة في تاغيت — جولة بالكواد عند الغروب في واحة الصحراء الجزائرية الحمراء.</p>
       </div>
@@ -258,6 +262,7 @@
           <video controls preload="none" playsinline poster="assets/djanet-happiness-poster.jpg" width="720" height="1280">
             <source src="assets/djanet-happiness.mp4" type="video/mp4" />
           </video>
+          <button type="button" class="hv-fs" aria-label="تكبير أو تصغير الفيديو — Enlarge / shrink video">⛶</button>
         </figure>
         <p class="hv-cap hv-i18n" data-en="Walking the red canyons of Djanet — sandstone gorges and dunes in the Tassili country of the far Algerian South." data-fr="Dans les canyons rouges de Djanet — gorges de grès et dunes au pays du Tassili, dans le Grand Sud algérien." data-es="Por los cañones rojos de Djanet: gargantas de arenisca y dunas en el país del Tassili, en el extremo sur de Argelia." data-ru="По красным каньонам Джанета — песчаниковые ущелья и дюны в стране Тассилин-Аджер, на крайнем юге Алжира.">في الأودية الحمراء بجانت — ممرات صخرية وكثبان في بلاد الطاسيلي، في أقصى الجنوب الجزائري.</p>
       </div>
@@ -266,6 +271,7 @@
           <video controls preload="none" playsinline poster="assets/taghit2-poster.jpg" width="720" height="1280">
             <source src="assets/taghit2.mp4" type="video/mp4" />
           </video>
+          <button type="button" class="hv-fs" aria-label="تكبير أو تصغير الفيديو — Enlarge / shrink video">⛶</button>
         </figure>
         <p class="hv-cap hv-i18n" data-en="A desert excursion pauses on the dunes of Taghit — quads, buggies and 4x4s under a deep Sahara sky." data-fr="Une excursion dans le désert s'arrête sur les dunes de Taghit — quads, buggies et 4x4 sous un ciel saharien profond." data-es="Una excursión por el desierto se detiene en las dunas de Taghit: quads, buggies y 4x4 bajo un profundo cielo sahariano." data-ru="Пустынная экскурсия останавливается на дюнах Тагита — квадроциклы, багги и 4x4 под глубоким небом Сахары.">رحلة صحراوية تتوقف على كثبان تاغيت — كوادات وباغيات و4×4 تحت سماء الصحراء العميقة.</p>
       </div>
@@ -273,6 +279,7 @@
   </div>
 </section>
 <script>(function(){try{var l=(navigator.language||"ar").slice(0,2).toLowerCase();if(l==="ar")return;var els=document.querySelectorAll(".hv-i18n");for(var i=0;i<els.length;i++){var t=els[i].getAttribute("data-"+l);if(t)els[i].textContent=t;}}catch(e){}})();</script>
+<script>(function(){document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest(".hv-fs"):null;if(!b)return;e.preventDefault();if(document.fullscreenElement){if(document.exitFullscreen)document.exitFullscreen();return;}var fig=b.closest?b.closest(".hv-card"):null;var v=fig?fig.querySelector("video"):null;if(fig&&fig.requestFullscreen){fig.requestFullscreen().catch(function(){if(v&&v.webkitEnterFullscreen)v.webkitEnterFullscreen();});}else if(v&&v.webkitEnterFullscreen){v.webkitEnterFullscreen();}});})();</script>
 
 <div class="trust">
   <div class="wrap trust-in">
