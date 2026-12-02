@@ -837,6 +837,13 @@
     .cpn-card .cpn-code{background:#221003;color:#fbbf24}
     .cpn-card .cpn-link{color:#f5b942}
   }
+  /* --- featured coupon (VISA8, verified 2026-12-02) --- */
+  .cpn-card.featured{border:2.5px solid #b45309;box-shadow:var(--shadow-card),inset 0 3px 0 #b45309}
+  .cpn-badge{font-size:12px;font-weight:900;color:#9a3d1e;background:#fdeeda;border:1px solid #f2d5a7;border-radius:999px;padding:2px 9px}
+  @media (prefers-color-scheme: dark){
+    .cpn-card.featured{border-color:#f5b942;box-shadow:var(--shadow-card),inset 0 3px 0 #f5b942}
+    .cpn-badge{color:#f5b942;background:rgba(217,119,6,.14);border-color:#5b4322}
+  }
   /* --- (2a) big stat numbers in «نفس العرض… أسعار مختلفة» --- */
   .dir-stat b{color:#b45309}
   @media (prefers-color-scheme: dark){.dir-stat b{color:#f5b942}}

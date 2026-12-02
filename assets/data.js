@@ -1216,6 +1216,7 @@ var AG_STR = {
     }
   };
 var AG_COUPONS = [
+    {code: "VISA8", prov: "Hotels.com", b: "8% off eligible hotel-only bookings (first room) — pay with a Visa card via the official Hotels.com Visa page, participating hotels only, not for package bookings; book by 2026-12-31, travel until 2027-06-30; verified on the official page on 2026-12-02"},
     {code: "CONEBANKBEXLX8", prov: "Expedia", b: "8% off qualifying pre-paid activity bookings — US legal residents aged 18+ only, redemption until 2027-12-31"},
     {code: "GoFukuoka1", prov: "Expedia", b: "¥3,000 off per person per night at select Fukuoka hotels — 1 adult, min. spend ¥6,000, international visitors only"},
     {code: "GoFukuoka2", prov: "Expedia", b: "¥3,000 off per person per night at select Fukuoka hotels — 2 adults, min. spend ¥12,000, international visitors only"},
