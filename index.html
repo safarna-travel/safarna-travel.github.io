@@ -890,6 +890,60 @@ document.addEventListener("click",function(e){
         </div>
       </article>
     </div>
+    <style>
+#discover-algeria .da-videos{margin:26px 0 4px}
+#discover-algeria .da-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}
+#discover-algeria .da-item{flex:1 1 0;min-width:0;max-width:300px}
+#discover-algeria .da-card{position:relative;margin:0;background:#111;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(42,20,8,.28)}
+#discover-algeria .da-card video{display:block;width:100%;height:auto;max-height:540px;background:#000}
+#discover-algeria .da-fs{position:absolute;top:10px;inset-inline-end:10px;z-index:3;width:38px;height:38px;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+#discover-algeria .da-fs:hover{background:rgba(0,0,0,.78)}
+#discover-algeria .da-card:fullscreen{background:#000;display:flex;align-items:center;justify-content:center}
+#discover-algeria .da-card:fullscreen video{width:100%;height:100%;max-height:100vh;object-fit:contain}
+#discover-algeria .da-card video:fullscreen{background:#000;object-fit:contain}
+#discover-algeria .da-cap{margin:12px auto 0;text-align:center;color:#44403c;font-size:14.5px;line-height:1.7}
+@media (max-width:760px){#discover-algeria .da-row{flex-direction:column;align-items:center}#discover-algeria .da-item{flex:none;width:100%;max-width:400px}}
+    </style>
+    <div class="da-videos">
+      <div class="da-row">
+        <div class="da-item">
+          <figure class="hv-card da-card">
+            <video controls preload="none" playsinline poster="assets/da-quad-poster.jpg" width="720" height="1280">
+              <source src="assets/da-quad.mp4" type="video/mp4" />
+            </video>
+            <button type="button" class="hv-fs da-fs" aria-label="تكبير أو تصغير الفيديو — Enlarge / shrink video">⛶</button>
+          </figure>
+          <p class="da-cap dz-i18n" data-en="A quad ride across the Sahara dunes — a small convoy crossing golden sand in bright daylight." data-fr="Une balade en quad à travers les dunes du Sahara — un petit convoi traversant le sable doré en plein jour." data-es="Una ruta en quad por las dunas del Sáhara: un pequeño convoy cruzando la arena dorada a plena luz del día." data-ru="Поездка на квадроциклах по дюнам Сахары — небольшой конвой пересекает золотые пески средь бела дня.">جولة بالكواد عبر كثبان الصحراء — قافلة صغيرة تعبر الرمال الذهبية في وضح النهار.</p>
+        </div>
+        <div class="da-item">
+          <figure class="hv-card da-card">
+            <video controls preload="none" playsinline poster="assets/da-tadrart-poster.jpg" width="720" height="1280">
+              <source src="assets/da-tadrart.mp4" type="video/mp4" />
+            </video>
+            <button type="button" class="hv-fs da-fs" aria-label="تكبير أو تصغير الفيديو — Enlarge / shrink video">⛶</button>
+          </figure>
+          <p class="da-cap dz-i18n" data-en="The red canyons of the Tadrart Rouge — sandstone arches and gorges in the Tassili n'Ajjer near Djanet." data-fr="Les canyons rouges du Tadrart Rouge — arches et gorges de grès dans le Tassili n'Ajjer, près de Djanet." data-es="Los cañones rojos del Tadrart Rouge: arcos y gargantas de arenisca en el Tassili n'Ajjer, cerca de Djanet." data-ru="Красные каньоны Тадрарт-Руж — арки и ущелья из песчаника в Тассилин-Аджер, недалеко от Джанета.">الأودية الحمراء في التدرارت الحمراء — أقواس وممرات من الحجر الرملي في الطاسيلي ناجر قرب جانت.</p>
+        </div>
+        <div class="da-item">
+          <figure class="hv-card da-card">
+            <video controls preload="none" playsinline poster="assets/da-tour-poster.jpg" width="720" height="1198">
+              <source src="assets/da-tour.mp4" type="video/mp4" />
+            </video>
+            <button type="button" class="hv-fs da-fs" aria-label="تكبير أو تصغير الفيديو — Enlarge / shrink video">⛶</button>
+          </figure>
+          <p class="da-cap dz-i18n" data-en="A group tour in the Sahara — a traditional meal, a Hilux on the dunes at sunset, and a quad ride." data-fr="Un circuit de groupe dans le Sahara — un repas traditionnel, un Hilux sur les dunes au coucher du soleil et une balade en quad." data-es="Un tour en grupo por el Sáhara: una comida tradicional, un Hilux sobre las dunas al atardecer y una ruta en quad." data-ru="Групповой тур по Сахаре — традиционная трапеза, Hilux на дюнах на закате и поездка на квадроцикле.">رحلة جماعية في الصحراء — مأدبة تقليدية، وهايلوكس فوق الكثبان عند الغروب، وجولة بالكواد.</p>
+        </div>
+        <div class="da-item">
+          <figure class="hv-card da-card">
+            <video controls preload="none" playsinline poster="assets/da-camp-poster.jpg" width="720" height="1280">
+              <source src="assets/da-camp.mp4" type="video/mp4" />
+            </video>
+            <button type="button" class="hv-fs da-fs" aria-label="تكبير أو تصغير الفيديو — Enlarge / shrink video">⛶</button>
+          </figure>
+          <p class="da-cap dz-i18n" data-en="A desert camp near Djanet — white tents at the foot of a rock cliff in the Tassili n'Ajjer." data-fr="Un campement dans le désert près de Djanet — des tentes blanches au pied d'une falaise rocheuse dans le Tassili n'Ajjer." data-es="Un campamento en el desierto cerca de Djanet: tiendas blancas al pie de un acantilado rocoso en el Tassili n'Ajjer." data-ru="Лагерь в пустыне у Джанета — белые палатки у подножия скалы в Тассилин-Аджер.">مخيم صحراوي قرب جانت — خيام بيضاء عند سفح جرف صخري في الطاسيلي ناجر.</p>
+        </div>
+      </div>
+    </div>
     <p class="sec-sub dz-partners-line" data-en="Prefer to reach out yourself? Browse the <a href=&quot;#partners&quot;>Safarna partners directory</a> — verified Algerian and Tunisian travel agencies, with the public work numbers they publish themselves." data-fr="Vous préférez contacter vous-même ? Parcourez <a href=&quot;#partners&quot;>l'annuaire des partenaires Safarna</a> — des agences de voyages algériennes et tunisiennes vérifiées, avec les numéros professionnels publics qu'elles publient elles-mêmes." data-es="¿Prefieres contactar tú mismo? Consulta el <a href=&quot;#partners&quot;>directorio de socios de Safarna</a>: agencias de viajes argelinas y tunecinas verificadas, con los números laborales públicos que ellas mismas publican." data-ru="Предпочитаете связаться сами? Откройте <a href=&quot;#partners&quot;>каталог партнёров Safarna</a> — проверенные алжирские и тунисские турагентства с публичными рабочими номерами, которые они сами публикуют.">تفضّل تتواصل بنفسك؟ تصفّح <a href="#partners">دليل شركاء سفرنا</a> — وكالات سياحية جزائرية وتونسية موثّقة، بأرقام عملها العلنية التي تنشرها بنفسها.</p>
     <h3 class="partners-h"><span class="dz-i18n" data-en="✈️ Request your Algeria trip" data-fr="✈️ Demandez votre voyage en Algérie" data-es="✈️ Solicita tu viaje a Argelia" data-ru="✈️ Заявка на поездку в Алжир">✈️ اطلب رحلتك إلى الجزائر</span></h3>
     <form class="vis-form" id="visForm" novalidate>
