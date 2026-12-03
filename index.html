@@ -1255,6 +1255,7 @@ document.addEventListener("click",function(e){
       b.setAttribute("aria-pressed", b.getAttribute("data-lang") === l ? "true" : "false");
     });
     try{ localStorage.setItem(KEY, l); }catch(e){}
+    if(window.__sfRerender){ try{ window.__sfRerender(); }catch(e){} }
   }
   window.__sfApplyLang = applyLang;
   document.querySelectorAll(".lang-bar button").forEach(function(b){

@@ -195,7 +195,7 @@
   function escAttr(s){ return String(s == null ? "" : s).replace(/"/g, ""); }
   function alertBtnHTML(labelAr, labelEn){
     return '<span class="wa-alert" role="button" tabindex="0" data-alert="1" data-alert-ar="' + escAttr(labelAr) + '" data-alert-en="' + escAttr(labelEn) + '"' +
-      ' data-en="' + ALERT_LBL.en + '" data-fr="' + ALERT_LBL.fr + '" data-es="' + ALERT_LBL.es + '" data-ru="' + ALERT_LBL.ru + '">' + ALERT_LBL.ar + '</span>';
+      ' data-en="' + ALERT_LBL.en + '" data-fr="' + ALERT_LBL.fr + '" data-es="' + ALERT_LBL.es + '" data-ru="' + ALERT_LBL.ru + '">' + (ALERT_LBL[curLang()] || ALERT_LBL.ar) + '</span>';
   }
   function dealAlertHTML(e){
     var ar, en;
@@ -225,24 +225,127 @@
     openAlert(b);
   });
 
+  /* ---------- لغة الواجهة للعناصر المرسومة برمجياً (بطاقات، نتائج، دليل، شركاء) ----------
+     قاموس نصوص الواجهة بخمس لغات: كل سلسلة تظهر في DOM من دوال الرسم هنا تأتي من
+     UI_STR بلغة الزائر الحالية (نفس مفتاح sf-lang / window.__sfLang الذي يستعمله
+     مبدّل اللغات الثابت)، و applyLang يستدعي window.__sfRerender بعد تمريرته الثابتة
+     فتُعاد رسم الأقسام الديناميكية كلها باللغة الجديدة. القيم العربية هي النصوص
+     الحالية حرفياً — وضع العربية يبقى مطابقاً بتاً ببت.
+     الأسماء: المدن والدول تُعرض بالاسم اللاتيني الموثّق في البيانات نفسها
+     (CITY_EN / WORLD countryEn) عند غير العربية (للروسية الاسم اللاتيني نفسه —
+     لا نقل صوتي مخترع)، والقارات مجموعة مغلقة من 6 أسماء جغرافية عامة.
+     أسماء الفنادق وشركات الطيران والرحلات المنظمة ونصوص الملاحظات الحرة لا حقول
+     لاتينية لها في البيانات فتبقى كما تعطيها البيانات في كل اللغات. */
+  var LOCALES = { ar:"ar", fr:"fr-FR", en:"en-GB", es:"es-ES", ru:"ru-RU" };
+  var UI_STR = {
+    ar: { fromLbl:"ابتداءً من", offBadge:"−{off}% عند أرخص مزوّد", viaLine:"الأرخص عند {prov} — وفّرت {diff} بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗", dealAria:"صفقة: {title}", perNight:"لليلة الواحدة", fullPackageDays:"باقة كاملة • {days} أيام", bfFlightWho:"✈️ رحلة · {airline} • {stops}", bfHotelWho:"🏨 فندق · {city} • لليلة الواحدة", budgetAria:"عرض بميزانيتك: {title}", rankAria:"المرتبة {n} من أرخص 10 وجهات: {title}", destAria:"البحث عن عروض إلى {name}", roundTripWord:"ذهاب وعودة", cheaperAvg:"▼ أرخص بـ {amt} من المتوسط", ratingWord:"تقييم", comparedFlight:"قارنّا {n} مزوّدين لهذه الرحلة", comparedN:"قارنّا {n} مزوّدين", nearbyAlt:"مطار قريب بديل", savedWord:"وفّرت {diff}", cheaperByPct:"أرخص بـ {pct}%", cheapestAtTag:"✓ الأرخص عند {prov}", perPersonOneWay:"ذهاب فقط · للشخص", perPersonRound:"ذهاب وعودة · للشخص", totalNightsOne:"المجموع لـ {n} ليلة: {amt}", totalNightsMany:"المجموع لـ {n} ليالٍ: {amt}", viewDeal:"شوف العرض", hideCompare:"إخفاء المقارنة ▴", showCompare:"قارن أسعار المزوّدين ▾", guestRatingCap:"تقييم الضيوف /10", rl9:"استثنائي", rl85:"ممتاز", rl8:"جيد جداً", rl7:"جيد", rl6:"مقبول", rlLow:"أساسي", moreIn:"المزيد في {city} ← {country} ← {cont}", tripTagDays:"{days} أيام · باقة كاملة", perPersonFullTrip:"للشخص · رحلة كاملة", favAria:"حفظ في المفضلة", bestTag:"الأرخص ✓", livePrice:"السعر الحي", flightsTo:"رحلات إلى {dest}", bestFlights:"أفضل عروض الطائرات", flightSubBase:"كل سعر «ابتداءً من» هو الأرخص بين {n} مزوّدين لنفس الرحلة، والسعر الحي النهائي عند الشريك.", flightSubNearby:" تشمل النتائج مطارات قريبة بديلة.", flightSubDirect:" مباشرة فقط.", hotelsIn:"فنادق في {dest}", bestHotels:"أفضل عروض الفنادق", hotelSub:"أسعار الليلة الواحدة «ابتداءً من» — كل سعر هو الأرخص بين {np} مزوّدين لنفس الغرفة، والسعر الحي النهائي عند الشريك. إقامتك: {ns} {nightWord}.", nightOne:"ليلة", nightMany:"ليالٍ", tripsTo:"رحلات منظمة إلى {dest}", bestTrips:"أفضل الرحلات المنظمة", tripSub:"باقات كاملة بسعر واحد — قارنّا كل باقة عند {n} مزوّدين وبرزنا الأرخص.", liveCardFor:"بطاقة بحث حي خاصة بـ{place}", liveCard:"بطاقة بحث حي", offersOne:"عرض", offersMany:"عروض", emptyResults:"ما لقينا حتى عرض بهذه الشروط. جرّب ترفع الميزانية، تطفي «مباشرة فقط»، أو تبدّل الوجهة.", toastFlex:"تبدّل تاريخ الذهاب — الأسعار تحدّثت ✓", toastModalOk:"يفتح البحث الحي عند الشريك ✓ — السعر النهائي يُؤكَّد قبل الدفع", toastPick:"يفتح بحثاً حياً عند شريكنا لنفس العرض — السعر النهائي يُؤكَّد هناك قبل الدفع", toastFavAdd:"تزاد في المفضلة ♥", toastFavRemove:"تنحّى من المفضلة", toastNearby:"تفعّلت المطارات القريبة — زادت عروض بديلة أرخص", labelDestHotel:"المدينة / الوجهة", labelDestTrip:"وجهة الرحلة", labelDestTo:"إلى", labelDateHotel:"الوصول", labelDateGo:"الذهاب", maxAll:"الكل", maxUpTo:"حتى {amt}", flexSave:"وفّر {amt}", flexFrom:"من {amt}", crumbHome:"الرئيسية", crumbSearch:"نتائج البحث", placeCardText:"لا توجد بطاقات فنادق موثقة محلياً في {city} بعد — لكن لا نهاية مسدودة: بحثنا الحي عند شريكنا يعرض فنادق وطائرات <b style=\"color:var(--ink)\">{city}</b> نفسها بالضبط، بتواريخك وعدد مسافريك، وبنفس وعد أفضل سعر.", liveHotelsBtn:"ابحث حياً عن فنادق {city} — Hotellook", flightsToBtn:"رحلات إلى {city}", noAirport:"لا مطار دولي في {city} نفسها — بحث الفنادق الحي فوق يخصّها هي بالضبط", placeInDir:"موضع {city} في دليل دول العالم", dirStatCountries:"دولة وإقليماً في العالم", dirStatCities:"مدينة وبلدة وقرية موثقة", dirStatHotels:"فندقاً موثقاً ببطاقات مقارنة", dirStatConts:"قارات — بلا دولة ناقصة", dirGuideTitle:"دليل دول العالم", countriesWord:"دولة", contCountries:"{n} دولة وإقليماً", placesBadge:"{n} مكاناً", hotelsBadge:"{n} فندقاً موثقاً", bkDefaultTitle:"عرضك المختار في سفرنا", bkMeta:"الأرخص عند {prov}{price} — فتحنا لك صفحة المزود في نافذة جديدة، أكمل حجزك هناك بأمان. ولو ما تفتحتش النافذة، اضغط الزر تحت.", bkProvider:"المزود", partnerVerified:"✓ موثّق", partnerWhats:"واتساب", partnerCallAria:"اتصال بـ{name}", partnerCount:"{a} / {b} شريك", stopsDirect:"مباشرة", stopsOne:"توقف واحد", bagHandOnly:"أمتعة يد فقط", bagIncl:"{n} كغ مشمولة", bagIncl2:"{n} كغ ×2", durHM:"{h}س {m}د" },
+    fr: { fromLbl:"À partir de", offBadge:"−{off}% chez le fournisseur le moins cher", viaLine:"Le moins cher chez {prov} — vous économisez {diff} en comparant · touchez pour réserver directement chez le fournisseur ↗", dealAria:"Offre : {title}", perNight:"par nuit", fullPackageDays:"Forfait complet • {days} jours", bfFlightWho:"✈️ Vol · {airline} • {stops}", bfHotelWho:"🏨 Hôtel · {city} • par nuit", budgetAria:"Offre selon votre budget : {title}", rankAria:"Rang {n} des 10 destinations les moins chères : {title}", destAria:"Rechercher des offres vers {name}", roundTripWord:"Aller-retour", cheaperAvg:"▼ {amt} de moins que la moyenne", ratingWord:"Note", comparedFlight:"Nous avons comparé {n} fournisseurs pour ce vol", comparedN:"Nous avons comparé {n} fournisseurs", nearbyAlt:"Aéroport proche alternatif", savedWord:"Vous économisez {diff}", cheaperByPct:"{pct}% moins cher", cheapestAtTag:"✓ Le moins cher chez {prov}", perPersonOneWay:"Aller simple · par personne", perPersonRound:"Aller-retour · par personne", totalNightsOne:"Total pour {n} nuit : {amt}", totalNightsMany:"Total pour {n} nuits : {amt}", viewDeal:"Voir l'offre", hideCompare:"Masquer la comparaison ▴", showCompare:"Comparer les prix des fournisseurs ▾", guestRatingCap:"Note des voyageurs /10", rl9:"Exceptionnel", rl85:"Excellent", rl8:"Très bien", rl7:"Bien", rl6:"Correct", rlLow:"Basique", moreIn:"Plus à {city} → {country} → {cont}", tripTagDays:"{days} jours · Forfait complet", perPersonFullTrip:"Par personne · Voyage complet", favAria:"Enregistrer dans les favoris", bestTag:"Le moins cher ✓", livePrice:"Prix en direct", flightsTo:"Vols vers {dest}", bestFlights:"Meilleures offres de vols", flightSubBase:"Chaque prix « à partir de » est le moins cher parmi {n} fournisseurs pour le même vol ; le prix final en direct est chez le partenaire.", flightSubNearby:" Les résultats incluent des aéroports proches alternatifs.", flightSubDirect:" Vols directs uniquement.", hotelsIn:"Hôtels à {dest}", bestHotels:"Meilleures offres d'hôtels", hotelSub:"Prix par nuit « à partir de » — chaque prix est le moins cher parmi {np} fournisseurs pour la même chambre ; le prix final en direct est chez le partenaire. Votre séjour : {ns} {nightWord}.", nightOne:"nuit", nightMany:"nuits", tripsTo:"Voyages organisés vers {dest}", bestTrips:"Meilleurs voyages organisés", tripSub:"Des forfaits complets à un seul prix — nous avons comparé chaque forfait chez {n} fournisseurs et mis en avant le moins cher.", liveCardFor:"Carte de recherche en direct pour {place}", liveCard:"Carte de recherche en direct", offersOne:"offre", offersMany:"offres", emptyResults:"Aucune offre ne correspond à ces conditions. Essayez d'augmenter votre budget, de désactiver « Vols directs uniquement » ou de changer de destination.", toastFlex:"Date de départ modifiée — prix mis à jour ✓", toastModalOk:"Ouverture de la recherche en direct chez le partenaire ✓ — le prix final est confirmé avant le paiement", toastPick:"Ouverture d'une recherche en direct chez notre partenaire pour la même offre — le prix final y est confirmé avant le paiement", toastFavAdd:"Ajouté aux favoris ♥", toastFavRemove:"Retiré des favoris", toastNearby:"Aéroports proches activés — alternatives moins chères ajoutées", labelDestHotel:"Ville / destination", labelDestTrip:"Destination du voyage", labelDestTo:"Vers", labelDateHotel:"Arrivée", labelDateGo:"Départ", maxAll:"Tout", maxUpTo:"Jusqu'à {amt}", flexSave:"Économisez {amt}", flexFrom:"dès {amt}", crumbHome:"Accueil", crumbSearch:"Résultats de recherche", placeCardText:"Pas encore de cartes d'hôtels vérifiées localement à {city} — mais aucune impasse : la recherche en direct de notre partenaire affiche les hôtels et vols pour <b style=\"color:var(--ink)\">{city}</b> elle-même, avec vos dates et vos voyageurs, et la même promesse du meilleur prix.", liveHotelsBtn:"Rechercher en direct des hôtels à {city} — Hotellook", flightsToBtn:"Vols vers {city}", noAirport:"Pas d'aéroport international à {city} même — la recherche d'hôtels en direct ci-dessus la concerne exactement", placeInDir:"{city} dans l'annuaire des pays du monde", dirStatCountries:"pays et territoires dans le monde", dirStatCities:"villes, bourgs et villages vérifiés", dirStatHotels:"hôtels vérifiés avec cartes de comparaison", dirStatConts:"continents — aucun pays manquant", dirGuideTitle:"Annuaire des pays du monde", countriesWord:"pays", contCountries:"{n} pays et territoires", placesBadge:"{n} lieux", hotelsBadge:"{n} hôtels vérifiés", bkDefaultTitle:"Votre offre Safarna choisie", bkMeta:"Le moins cher chez {prov}{price} — nous avons ouvert la page du fournisseur dans une nouvelle fenêtre ; finalisez votre réservation là-bas en sécurité. Si la fenêtre ne s'est pas ouverte, touchez le bouton ci-dessous.", bkProvider:"le fournisseur", partnerVerified:"✓ Vérifié", partnerWhats:"WhatsApp", partnerCallAria:"Appeler {name}", partnerCount:"{a} / {b} partenaires", stopsDirect:"Direct", stopsOne:"1 escale", bagHandOnly:"Bagage à main uniquement", bagIncl:"{n} kg inclus", bagIncl2:"2 × {n} kg", durHM:"{h} h {m}" },
+    en: { fromLbl:"From", offBadge:"−{off}% at the cheapest provider", viaLine:"Cheapest at {prov} — you save {diff} by comparing · tap for direct booking at the provider ↗", dealAria:"Deal: {title}", perNight:"per night", fullPackageDays:"Full package • {days} days", bfFlightWho:"✈️ Flight · {airline} • {stops}", bfHotelWho:"🏨 Hotel · {city} • per night", budgetAria:"Budget offer: {title}", rankAria:"Rank {n} of the 10 cheapest destinations: {title}", destAria:"Search offers to {name}", roundTripWord:"Round trip", cheaperAvg:"▼ {amt} cheaper than average", ratingWord:"Rating", comparedFlight:"We compared {n} providers for this flight", comparedN:"We compared {n} providers", nearbyAlt:"Alternative nearby airport", savedWord:"You save {diff}", cheaperByPct:"{pct}% cheaper", cheapestAtTag:"✓ Cheapest at {prov}", perPersonOneWay:"One way · per person", perPersonRound:"Round trip · per person", totalNightsOne:"Total for {n} night: {amt}", totalNightsMany:"Total for {n} nights: {amt}", viewDeal:"View deal", hideCompare:"Hide comparison ▴", showCompare:"Compare provider prices ▾", guestRatingCap:"Guest rating /10", rl9:"Exceptional", rl85:"Excellent", rl8:"Very good", rl7:"Good", rl6:"Decent", rlLow:"Basic", moreIn:"More in {city} → {country} → {cont}", tripTagDays:"{days} days · Full package", perPersonFullTrip:"Per person · Full trip", favAria:"Save to favourites", bestTag:"Cheapest ✓", livePrice:"Live price", flightsTo:"Flights to {dest}", bestFlights:"Best flight deals", flightSubBase:"Every “from” price is the cheapest among {n} providers for the same flight; the final live price is at the partner.", flightSubNearby:" Results include alternative nearby airports.", flightSubDirect:" Non-stop only.", hotelsIn:"Hotels in {dest}", bestHotels:"Best hotel deals", hotelSub:"Per-night “from” prices — every price is the cheapest among {np} providers for the same room; the final live price is at the partner. Your stay: {ns} {nightWord}.", nightOne:"night", nightMany:"nights", tripsTo:"Organised trips to {dest}", bestTrips:"Best organised trips", tripSub:"Full packages at one price — we compared every package at {n} providers and highlighted the cheapest.", liveCardFor:"Live search card for {place}", liveCard:"Live search card", offersOne:"offer", offersMany:"offers", emptyResults:"No offers match these conditions. Try raising your budget, turning off “Non-stop only”, or changing the destination.", toastFlex:"Departure date changed — prices updated ✓", toastModalOk:"Opening the live search at the partner ✓ — the final price is confirmed before payment", toastPick:"Opening a live search at our partner for the same offer — the final price is confirmed there before payment", toastFavAdd:"Added to favourites ♥", toastFavRemove:"Removed from favourites", toastNearby:"Nearby airports on — cheaper alternatives added", labelDestHotel:"City / destination", labelDestTrip:"Trip destination", labelDestTo:"To", labelDateHotel:"Check-in", labelDateGo:"Departure", maxAll:"All", maxUpTo:"Up to {amt}", flexSave:"Save {amt}", flexFrom:"from {amt}", crumbHome:"Home", crumbSearch:"Search results", placeCardText:"No locally verified hotel cards in {city} yet — but no dead end: our partner's live search shows hotels and flights for <b style=\"color:var(--ink)\">{city}</b> itself, with your dates and travellers, and the same best-price promise.", liveHotelsBtn:"Search live for hotels in {city} — Hotellook", flightsToBtn:"Flights to {city}", noAirport:"No international airport in {city} itself — the live hotel search above is exactly for it", placeInDir:"{city} in the world countries directory", dirStatCountries:"countries & territories worldwide", dirStatCities:"verified cities, towns & villages", dirStatHotels:"verified hotels with comparison cards", dirStatConts:"continents — no country missing", dirGuideTitle:"World countries directory", countriesWord:"countries", contCountries:"{n} countries & territories", placesBadge:"{n} places", hotelsBadge:"{n} verified hotels", bkDefaultTitle:"Your chosen Safarna offer", bkMeta:"Cheapest at {prov}{price} — we opened the provider's page in a new window; complete your booking there safely. If the window didn't open, tap the button below.", bkProvider:"the provider", partnerVerified:"✓ Verified", partnerWhats:"WhatsApp", partnerCallAria:"Call {name}", partnerCount:"{a} / {b} partners", stopsDirect:"Non-stop", stopsOne:"1 stop", bagHandOnly:"Hand baggage only", bagIncl:"{n} kg included", bagIncl2:"2 × {n} kg", durHM:"{h}h {m}m" },
+    es: { fromLbl:"Desde", offBadge:"−{off}% en el proveedor más barato", viaLine:"Más barato en {prov} — ahorras {diff} comparando · toca para reservar directamente con el proveedor ↗", dealAria:"Oferta: {title}", perNight:"por noche", fullPackageDays:"Paquete completo • {days} días", bfFlightWho:"✈️ Vuelo · {airline} • {stops}", bfHotelWho:"🏨 Hotel · {city} • por noche", budgetAria:"Oferta según tu presupuesto: {title}", rankAria:"Puesto {n} de los 10 destinos más baratos: {title}", destAria:"Buscar ofertas a {name}", roundTripWord:"Ida y vuelta", cheaperAvg:"▼ {amt} más barato que la media", ratingWord:"Valoración", comparedFlight:"Comparamos {n} proveedores para este vuelo", comparedN:"Comparamos {n} proveedores", nearbyAlt:"Aeropuerto cercano alternativo", savedWord:"Ahorras {diff}", cheaperByPct:"{pct}% más barato", cheapestAtTag:"✓ Más barato en {prov}", perPersonOneWay:"Solo ida · por persona", perPersonRound:"Ida y vuelta · por persona", totalNightsOne:"Total por {n} noche: {amt}", totalNightsMany:"Total por {n} noches: {amt}", viewDeal:"Ver oferta", hideCompare:"Ocultar comparación ▴", showCompare:"Comparar precios de proveedores ▾", guestRatingCap:"Valoración de huéspedes /10", rl9:"Excepcional", rl85:"Excelente", rl8:"Muy bueno", rl7:"Bueno", rl6:"Aceptable", rlLow:"Básico", moreIn:"Más en {city} → {country} → {cont}", tripTagDays:"{days} días · Paquete completo", perPersonFullTrip:"Por persona · Viaje completo", favAria:"Guardar en favoritos", bestTag:"El más barato ✓", livePrice:"Precio en vivo", flightsTo:"Vuelos a {dest}", bestFlights:"Mejores ofertas de vuelos", flightSubBase:"Cada precio «desde» es el más barato entre {n} proveedores para el mismo vuelo; el precio final en vivo está en el socio.", flightSubNearby:" Los resultados incluyen aeropuertos cercanos alternativos.", flightSubDirect:" Solo vuelos directos.", hotelsIn:"Hoteles en {dest}", bestHotels:"Mejores ofertas de hoteles", hotelSub:"Precios por noche «desde» — cada precio es el más barato entre {np} proveedores para la misma habitación; el precio final en vivo está en el socio. Tu estancia: {ns} {nightWord}.", nightOne:"noche", nightMany:"noches", tripsTo:"Viajes organizados a {dest}", bestTrips:"Mejores viajes organizados", tripSub:"Paquetes completos a un solo precio — comparamos cada paquete en {n} proveedores y destacamos el más barato.", liveCardFor:"Tarjeta de búsqueda en vivo para {place}", liveCard:"Tarjeta de búsqueda en vivo", offersOne:"oferta", offersMany:"ofertas", emptyResults:"Ninguna oferta cumple estas condiciones. Prueba a subir tu presupuesto, desactivar «Solo vuelos directos» o cambiar el destino.", toastFlex:"Fecha de salida cambiada — precios actualizados ✓", toastModalOk:"Abriendo la búsqueda en vivo en el socio ✓ — el precio final se confirma antes del pago", toastPick:"Abriendo una búsqueda en vivo en nuestro socio para la misma oferta — el precio final se confirma allí antes del pago", toastFavAdd:"Añadido a favoritos ♥", toastFavRemove:"Eliminado de favoritos", toastNearby:"Aeropuertos cercanos activados — alternativas más baratas añadidas", labelDestHotel:"Ciudad / destino", labelDestTrip:"Destino del viaje", labelDestTo:"A", labelDateHotel:"Llegada", labelDateGo:"Salida", maxAll:"Todo", maxUpTo:"Hasta {amt}", flexSave:"Ahorra {amt}", flexFrom:"desde {amt}", crumbHome:"Inicio", crumbSearch:"Resultados de búsqueda", placeCardText:"Todavía no hay tarjetas de hoteles verificadas localmente en {city} — pero no es un callejón sin salida: la búsqueda en vivo de nuestro socio muestra hoteles y vuelos para <b style=\"color:var(--ink)\">{city}</b> misma, con tus fechas y viajeros, y la misma promesa del mejor precio.", liveHotelsBtn:"Buscar en vivo hoteles en {city} — Hotellook", flightsToBtn:"Vuelos a {city}", noAirport:"No hay aeropuerto internacional en {city} misma — la búsqueda de hoteles en vivo de arriba es exactamente para ella", placeInDir:"{city} en el directorio de países del mundo", dirStatCountries:"países y territorios del mundo", dirStatCities:"ciudades, pueblos y aldeas verificados", dirStatHotels:"hoteles verificados con tarjetas de comparación", dirStatConts:"continentes — sin ningún país faltante", dirGuideTitle:"Directorio de países del mundo", countriesWord:"países", contCountries:"{n} países y territorios", placesBadge:"{n} lugares", hotelsBadge:"{n} hoteles verificados", bkDefaultTitle:"Tu oferta Safarna elegida", bkMeta:"Más barato en {prov}{price} — abrimos la página del proveedor en una ventana nueva; completa tu reserva allí con seguridad. Si la ventana no se abrió, toca el botón de abajo.", bkProvider:"el proveedor", partnerVerified:"✓ Verificado", partnerWhats:"WhatsApp", partnerCallAria:"Llamar a {name}", partnerCount:"{a} / {b} socios", stopsDirect:"Directo", stopsOne:"1 escala", bagHandOnly:"Solo equipaje de mano", bagIncl:"{n} kg incluidos", bagIncl2:"2 × {n} kg", durHM:"{h} h {m} min" },
+    ru: { fromLbl:"От", offBadge:"−{off}% у самого дешёвого поставщика", viaLine:"Дешевле всего у {prov} — вы экономите {diff} при сравнении · нажмите для прямого бронирования у поставщика ↗", dealAria:"Предложение: {title}", perNight:"за ночь", fullPackageDays:"Полный пакет • {days} дн.", bfFlightWho:"✈️ Перелёт · {airline} • {stops}", bfHotelWho:"🏨 Отель · {city} • за ночь", budgetAria:"Предложение по вашему бюджету: {title}", rankAria:"Место {n} из 10 самых дешёвых направлений: {title}", destAria:"Искать предложения в {name}", roundTripWord:"Туда и обратно", cheaperAvg:"▼ На {amt} дешевле среднего", ratingWord:"Рейтинг", comparedFlight:"Мы сравнили {n} поставщиков для этого рейса", comparedN:"Мы сравнили {n} поставщиков", nearbyAlt:"Альтернативный ближайший аэропорт", savedWord:"Вы экономите {diff}", cheaperByPct:"на {pct}% дешевле", cheapestAtTag:"✓ Дешевле всего у {prov}", perPersonOneWay:"В одну сторону · на человека", perPersonRound:"Туда и обратно · на человека", totalNightsOne:"Итого за {n} ночь: {amt}", totalNightsFew:"Итого за {n} ночи: {amt}", totalNightsMany:"Итого за {n} ночей: {amt}", viewDeal:"Смотреть предложение", hideCompare:"Скрыть сравнение ▴", showCompare:"Сравнить цены поставщиков ▾", guestRatingCap:"Оценка гостей /10", rl9:"Исключительно", rl85:"Отлично", rl8:"Очень хорошо", rl7:"Хорошо", rl6:"Неплохо", rlLow:"Базовый", moreIn:"Ещё в {city} → {country} → {cont}", tripTagDays:"{days} дн. · Полный пакет", perPersonFullTrip:"На человека · Полная поездка", favAria:"Сохранить в избранное", bestTag:"Самый дешёвый ✓", livePrice:"Живая цена", flightsTo:"Рейсы в {dest}", bestFlights:"Лучшие предложения перелётов", flightSubBase:"Каждая цена «от» — самая низкая среди {n} поставщиков для того же рейса; итоговая живая цена — у партнёра.", flightSubNearby:" Результаты включают альтернативные ближайшие аэропорты.", flightSubDirect:" Только без пересадок.", hotelsIn:"Отели в {dest}", bestHotels:"Лучшие предложения отелей", hotelSub:"Цены за ночь «от» — каждая цена самая низкая среди {np} поставщиков для того же номера; итоговая живая цена — у партнёра. Ваше проживание: {ns} {nightWord}.", nightOne:"ночь", nightMany:"ночей", tripsTo:"Организованные туры в {dest}", bestTrips:"Лучшие организованные туры", tripSub:"Полные пакеты по одной цене — мы сравнили каждый пакет у {n} поставщиков и выделили самый дешёвый.", liveCardFor:"Карточка живого поиска: {place}", liveCard:"Карточка живого поиска", offersOne:"предложение", offersMany:"предложений", emptyResults:"Нет предложений по этим условиям. Попробуйте увеличить бюджет, отключить «Только без пересадок» или сменить направление.", toastFlex:"Дата вылета изменена — цены обновлены ✓", toastModalOk:"Открываем живой поиск у партнёра ✓ — итоговая цена подтверждается перед оплатой", toastPick:"Открываем живой поиск у нашего партнёра для того же предложения — итоговая цена подтверждается там перед оплатой", toastFavAdd:"Добавлено в избранное ♥", toastFavRemove:"Удалено из избранного", toastNearby:"Ближайшие аэропорты включены — добавлены более дешёвые варианты", labelDestHotel:"Город / направление", labelDestTrip:"Направление поездки", labelDestTo:"Куда", labelDateHotel:"Заезд", labelDateGo:"Вылет", maxAll:"Все", maxUpTo:"До {amt}", flexSave:"Экономия {amt}", flexFrom:"от {amt}", crumbHome:"Главная", crumbSearch:"Результаты поиска", placeCardText:"Локально подтверждённых карточек отелей в {city} пока нет — но это не тупик: живой поиск нашего партнёра показывает отели и рейсы именно для <b style=\"color:var(--ink)\">{city}</b>, с вашими датами и числом путешественников и тем же обещанием лучшей цены.", liveHotelsBtn:"Живой поиск отелей в {city} — Hotellook", flightsToBtn:"Рейсы в {city}", noAirport:"Международный аэропорт отсутствует ({city}) — живой поиск отелей выше относится именно к этому месту", placeInDir:"{city} в справочнике стран мира", dirStatCountries:"стран и территорий мира", dirStatCities:"подтверждённых городов и посёлков", dirStatHotels:"подтверждённых отелей с карточками сравнения", dirStatConts:"континентов — ни одной недостающей страны", dirGuideTitle:"Справочник стран мира", countriesWord:"стран", contCountries:"{n} стран и территорий", placesBadge:"{n} мест", hotelsBadge:"{n} подтверждённых отелей", bkDefaultTitle:"Ваше выбранное предложение Safarna", bkMeta:"Дешевле всего у {prov}{price} — мы открыли страницу поставщика в новом окне; завершите бронирование там безопасно. Если окно не открылось, нажмите кнопку ниже.", bkProvider:"поставщик", partnerVerified:"✓ Подтверждено", partnerWhats:"WhatsApp", partnerCallAria:"Позвонить: {name}", partnerCount:"{a} / {b} партнёров", stopsDirect:"Без пересадок", stopsOne:"1 пересадка", bagHandOnly:"Только ручная кладь", bagIncl:"{n} кг включено", bagIncl2:"2 × {n} кг", durHM:"{h} ч {m} мин" }
+  };
+  function U(){ return UI_STR[curLang()] || UI_STR.ar; }
+  function ufill(tpl, map){ var s = tpl; for(var k in map) s = s.split("{" + k + "}").join(map[k]); return s; }
+  window.__sfStr = U;
+  window.__sfFill = ufill;
+  window.__sfCurLang = curLang;
+  /* أسماء العرض فقط — القيم الخام في البيانات والروابط والسمات لا تُمسّ أبداً */
+  var COUNTRY_EN = {};
+  if(typeof WORLD !== "undefined") WORLD.forEach(function(c){ c[1].forEach(function(co){ if(!COUNTRY_EN[co[0]]) COUNTRY_EN[co[0]] = co[1]; }); });
+  var CONT_I18N = { "أفريقيا":{fr:"Afrique", en:"Africa", es:"África", ru:"Африка"}, "أوروبا":{fr:"Europe", en:"Europe", es:"Europa", ru:"Европа"}, "آسيا":{fr:"Asie", en:"Asia", es:"Asia", ru:"Азия"}, "أمريكا الشمالية":{fr:"Amérique du Nord", en:"North America", es:"América del Norte", ru:"Северная Америка"}, "أمريكا الجنوبية":{fr:"Amérique du Sud", en:"South America", es:"América del Sur", ru:"Южная Америка"}, "أوقيانوسيا":{fr:"Océanie", en:"Oceania", es:"Oceanía", ru:"Океания"} };
+  function dispCity(arName){
+    if(curLang() === "ar" || !arName) return arName;
+    var c = cleanCity(arName);
+    if(typeof CITY_EN !== "undefined" && CITY_EN[c]) return CITY_EN[c];
+    var p = placeOf(arName);
+    return (p && p.en) ? p.en : arName;
+  }
+  function dispCountry(arName){
+    if(curLang() === "ar" || !arName) return arName;
+    return COUNTRY_EN[arName] || arName;
+  }
+  function dispCont(arName){
+    if(curLang() === "ar" || !arName) return arName;
+    var m = CONT_I18N[arName];
+    return (m && m[curLang()]) || arName;
+  }
+  function dispPlace(p){
+    if(!p) return "";
+    if(curLang() === "ar") return p.ar;
+    return p.en || dispCity(p.ar);
+  }
+  function dispStops(s){
+    if(curLang() === "ar" || !s) return s;
+    var L = U();
+    if(s === "مباشرة") return L.stopsDirect;
+    if(s === "توقف واحد") return L.stopsOne;
+    if(s.indexOf("توقف واحد — ") === 0) return L.stopsOne + " — " + dispCity(s.slice("توقف واحد — ".length));
+    return s;
+  }
+  function dispBag(b){
+    if(curLang() === "ar" || !b) return b;
+    var L = U(), m;
+    if(b === "أمتعة يد فقط") return L.bagHandOnly;
+    if(m = b.match(/^(\d+) كغ مشمولة$/)) return ufill(L.bagIncl, {n:m[1]});
+    if(m = b.match(/^(\d+) كغ ×2$/)) return ufill(L.bagIncl2, {n:m[1]});
+    return b;
+  }
+  function dispDur(t){
+    if(curLang() === "ar" || !t) return t;
+    var m = String(t).match(/^(\d+)س (\d+)د$/);
+    if(!m) return t;
+    return ufill(U().durHM, {h:m[1], m:m[2]});
+  }
+  function totalNightsTxt(n, amt){
+    var L = U(), tpl;
+    if(n === 1) tpl = L.totalNightsOne;
+    else if(L.totalNightsFew && (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20))) tpl = L.totalNightsFew;
+    else tpl = L.totalNightsMany;
+    return ufill(tpl, {n:n, amt:amt});
+  }
+  /* إعادة رسم كل الأقسام الديناميكية باللغة الحالية — يستدعيها مبدّل اللغات بعد تمريرته الثابتة */
+  window.__sfRerender = function(){
+    var L = U();
+    renderDeals(); renderDests(); renderBudget(); renderTop10();
+    $("destLabel").textContent = currentType === "hotel" ? L.labelDestHotel : (currentType === "trip" ? L.labelDestTrip : L.labelDestTo);
+    $("dateGoLabel").textContent = currentType === "hotel" ? L.labelDateHotel : L.labelDateGo;
+    var mpv = parseInt($("maxPrice").value, 10);
+    $("maxPriceLabel").textContent = mpv >= 250000 ? L.maxAll : ufill(L.maxUpTo, {amt:fmt(mpv)});
+    /* الدليل: إعادة بناء مع الحفاظ على الدول المفتوحة ومرشّح البحث الحالي */
+    var openCos = [];
+    document.querySelectorAll(".country.open[data-country]").forEach(function(b){ openCos.push(b.getAttribute("data-country")); });
+    dirBuilt = {};
+    renderDirectory();
+    openCos.forEach(function(cn){ openCountryInDir(cn); });
+    var df = $("dirFilter");
+    if(df && df.value) applyDirFilter(df.value);
+    runSearch(false);
+    /* المحادثة قبل أي تفاعل: التحية والرقائق تتبع لغة الصفحة */
+    try{
+      if(!AG_GREETED && typeof AG_TRANSCRIPT !== "undefined" && !AG_TRANSCRIPT.length){ AG_LANG = curLang(); agRenderQuick(); }
+    }catch(e){}
+    if(window.__sfPartnersLang) window.__sfPartnersLang();
+  };
+
   /* ---------- deals ---------- */
   function renderDeals(){
     var picks = [
       {kind:"flight", idx:2}, {kind:"flight", idx:5}, {kind:"hotel", idx:5}, {kind:"trip", idx:3}
     ];
     $("dealsGrid").innerHTML = picks.map(function(pk){
-      var item, title, who, img, base, ctx;
-      if(pk.kind==="flight"){ item = FLIGHTS[pk.idx]; base = item.price; title = item.from + " ← " + item.to; who = item.airline + " • " + item.stops; img = item.img; ctx = {fromCity:item.from, toCity:item.to, sub:"sf_home_deals"}; }
-      else if(pk.kind==="hotel"){ item = HOTELS[pk.idx]; base = item.price; title = item.name; who = item.city + " • لليلة الواحدة"; img = item.img; ctx = {hotelCity:item.city, hotelName:item.name, sub:"sf_home_deals"}; }
-      else { item = TRIPS[pk.idx]; base = item.price; title = item.name; who = "باقة كاملة • " + item.days + " أيام"; img = item.img; ctx = {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: item.city, sub:"sf_home_deals"}; }
+      var L = U();
+      var item, title, dTitle, who, img, base, ctx;
+      if(pk.kind==="flight"){ item = FLIGHTS[pk.idx]; base = item.price; title = item.from + " ← " + item.to; dTitle = dispCity(item.from) + (curLang()==="ar" ? " ← " : " → ") + dispCity(item.to); who = item.airline + " • " + dispStops(item.stops); img = item.img; ctx = {fromCity:item.from, toCity:item.to, sub:"sf_home_deals"}; }
+      else if(pk.kind==="hotel"){ item = HOTELS[pk.idx]; base = item.price; title = item.name; dTitle = title; who = dispCity(item.city) + " • " + L.perNight; img = item.img; ctx = {hotelCity:item.city, hotelName:item.name, sub:"sf_home_deals"}; }
+      else { item = TRIPS[pk.idx]; base = item.price; title = item.name; dTitle = title; who = ufill(L.fullPackageDays, {days:item.days}); img = item.img; ctx = {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: item.city, sub:"sf_home_deals"}; }
       var ovr = pk.kind==="flight" ? item.prov : null;
       var ch = cheapest(base, seedFor(pk.kind, pk.idx), pk.kind, ovr), pr = priciest(base, seedFor(pk.kind, pk.idx), pk.kind, ovr);
       var off = Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100);
-      return '<a class="deal-card" data-bk-kind="'+pk.kind+'" href="'+provURL(ch.name, pk.kind, ctx)+'" target="_blank" rel="sponsored noopener" aria-label="صفقة: '+title+'">' +
-        '<span class="deal-img"><img src="'+img+'" alt="'+title+'" loading="lazy" decoding="async" /><span class="off-badge">−'+off+'% عند أرخص مزوّد</span></span>' +
-        '<span class="deal-body"><span class="route-name">'+title+'</span><span class="who">'+who+'</span>' +
-        '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">ابتداءً من</span> '+fmt(ch.price)+'</span><span class="old">'+fmt(pr.price)+'</span>' +
-        '<span class="via">الأرخص عند '+ch.name+' — وفّرت '+fmtDiff(pr.price, ch.price)+' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span>' +
+      return '<a class="deal-card" data-bk-kind="'+pk.kind+'" href="'+provURL(ch.name, pk.kind, ctx)+'" target="_blank" rel="sponsored noopener" aria-label="'+ufill(L.dealAria, {title:dTitle})+'">' +
+        '<span class="deal-img"><img src="'+img+'" alt="'+dTitle+'" loading="lazy" decoding="async" /><span class="off-badge">'+ufill(L.offBadge, {off:off})+'</span></span>' +
+        '<span class="deal-body"><span class="route-name">'+dTitle+'</span><span class="who">'+who+'</span>' +
+        '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">'+L.fromLbl+'</span> '+fmt(ch.price)+'</span><span class="old">'+fmt(pr.price)+'</span>' +
+        '<span class="via">'+ufill(L.viaLine, {prov:ch.name, diff:fmtDiff(pr.price, ch.price)})+'</span></span>' +
         dealAlertHTML({kind:pk.kind, title:title, ctx:ctx}) + '</span></a>';
     }).join("");
   }
@@ -260,11 +363,14 @@
   /* ---------- destinations ---------- */
   function renderDests(){
     $("destGrid").innerHTML = DESTS.map(function(d, i){
+      var L = U();
       var cheaper = d.avg - d.from;
-      return '<button type="button" class="dest" data-dest="'+i+'" aria-label="البحث عن عروض إلى '+d.name+'">' +
-        '<span class="dest-img"><img src="'+d.img+'" alt="'+d.name+' — '+d.country+'" loading="lazy" decoding="async" /><span class="dest-tag">'+d.tag+'</span></span>' +
-        '<span class="dest-info"><span class="nm"><span>'+d.name+'</span><span class="pr">ابتداءً من '+fmt(d.from)+'</span></span>' +
-        '<span class="ct">'+d.country+' · ذهاب وعودة</span><br /><span class="cheaper">▼ أرخص بـ '+fmt(cheaper)+' من المتوسط</span></span></button>';
+      var dName = dispCity(d.name);
+      var dCountry = (curLang()==="ar") ? d.country : ((placeOf(d.name) && placeOf(d.name).countryEn) || dispCountry(d.country));
+      return '<button type="button" class="dest" data-dest="'+i+'" aria-label="'+ufill(L.destAria, {name:dName})+'">' +
+        '<span class="dest-img"><img src="'+d.img+'" alt="'+dName+' — '+dCountry+'" loading="lazy" decoding="async" /><span class="dest-tag">'+d.tag+'</span></span>' +
+        '<span class="dest-info"><span class="nm"><span>'+dName+'</span><span class="pr">'+L.fromLbl+' '+fmt(d.from)+'</span></span>' +
+        '<span class="ct">'+dCountry+' · '+L.roundTripWord+'</span><br /><span class="cheaper">'+ufill(L.cheaperAvg, {amt:fmt(cheaper)})+'</span></span></button>';
     }).join("");
     document.querySelectorAll("[data-dest]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -286,14 +392,14 @@
       var ch = cheapest(f.price, seedFor("flight", i), "flight", f.prov);
       var pr = priciest(f.price, seedFor("flight", i), "flight", f.prov);
       if(!bestF[f.to] || ch.price < bestF[f.to].priceDzd){
-        bestF[f.to] = { kind:"flight", title:f.from + " ← " + f.to, who:"✈️ رحلة · " + f.airline + " • " + f.stops, img:f.img, priceDzd:ch.price, oldDzd:pr.price, prov:ch.name, ctx:{fromCity:f.from, toCity:f.to} };
+        bestF[f.to] = { kind:"flight", title:dispCity(f.from) + (curLang()==="ar" ? " ← " : " → ") + dispCity(f.to), who:ufill(U().bfFlightWho, {airline:f.airline, stops:dispStops(f.stops)}), img:f.img, priceDzd:ch.price, oldDzd:pr.price, prov:ch.name, ctx:{fromCity:f.from, toCity:f.to} };
       }
     });
     HOTELS.forEach(function(h, i){
       var ch = cheapest(h.price, seedFor("hotel", i), "hotel");
       var pr = priciest(h.price, seedFor("hotel", i), "hotel");
       if(!bestH[h.city] || ch.price < bestH[h.city].priceDzd){
-        bestH[h.city] = { kind:"hotel", title:h.name, who:"🏨 فندق · " + h.city + " • لليلة الواحدة", img:h.img, priceDzd:ch.price, oldDzd:pr.price, prov:ch.name, ctx:{hotelCity:h.city, hotelName:h.name} };
+        bestH[h.city] = { kind:"hotel", title:h.name, who:ufill(U().bfHotelWho, {city:dispCity(h.city)}), img:h.img, priceDzd:ch.price, oldDzd:pr.price, prov:ch.name, ctx:{hotelCity:h.city, hotelName:h.name} };
       }
     });
     Object.keys(bestF).forEach(function(k){ pool.push(bestF[k]); });
@@ -324,12 +430,13 @@
     }
     $("bfEmpty").style.display = list.length ? "none" : "block";
     grid.innerHTML = list.map(function(e){
+      var L = U();
       var off = Math.round((1 - fmtN(e.priceDzd) / fmtN(e.oldDzd)) * 100);
-      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, ctxSub(e.ctx, "sf_budget")) + '" target="_blank" rel="sponsored noopener" aria-label="عرض بميزانيتك: ' + e.title + '">' +
-        '<span class="deal-img"><img src="' + e.img + '" alt="' + e.title + '" loading="lazy" decoding="async" /><span class="off-badge">−' + off + '% عند أرخص مزوّد</span></span>' +
+      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, ctxSub(e.ctx, "sf_budget")) + '" target="_blank" rel="sponsored noopener" aria-label="' + ufill(L.budgetAria, {title:e.title}) + '">' +
+        '<span class="deal-img"><img src="' + e.img + '" alt="' + e.title + '" loading="lazy" decoding="async" /><span class="off-badge">' + ufill(L.offBadge, {off:off}) + '</span></span>' +
         '<span class="deal-body"><span class="route-name">' + e.title + '</span><span class="who">' + e.who + '</span>' +
-        '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">ابتداءً من</span> ' + fmt(e.priceDzd) + '</span><span class="old">' + fmt(e.oldDzd) + '</span>' +
-        '<span class="via">الأرخص عند ' + e.prov + ' — وفّرت ' + fmtDiff(e.oldDzd, e.priceDzd) + ' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span>' +
+        '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">' + L.fromLbl + '</span> ' + fmt(e.priceDzd) + '</span><span class="old">' + fmt(e.oldDzd) + '</span>' +
+        '<span class="via">' + ufill(L.viaLine, {prov:e.prov, diff:fmtDiff(e.oldDzd, e.priceDzd)}) + '</span></span>' +
         dealAlertHTML(e) + '</span></a>';
     }).join("");
   }
@@ -368,7 +475,7 @@
      التاريخ الحالي عبر TOP10_STR. */
   function renderTop10(){
     var grid = $("top10Grid"); if(!grid) return;
-    var S = (typeof TOP10_STR !== "undefined") ? (TOP10_STR.ar || null) : null;
+    var S = (typeof TOP10_STR !== "undefined") ? (TOP10_STR[curLang()] || TOP10_STR.ar || null) : null;
     if(S){
       var now = new Date();
       $("top10Title").textContent = S.title + " — " + S.months[now.getMonth()] + " " + now.getFullYear();
@@ -377,12 +484,13 @@
     var byPrice = function(a, b){ return a.priceDzd - b.priceDzd; };
     var list = bfPool().sort(byPrice).slice(0, 10);
     grid.innerHTML = list.slice(0, 10).map(function(e, i){
+      var L = U();
       var off = Math.round((1 - fmtN(e.priceDzd) / fmtN(e.oldDzd)) * 100);
-      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, ctxSub(e.ctx, "sf_top10")) + '" target="_blank" rel="sponsored noopener" aria-label="المرتبة ' + (i + 1) + ' من أرخص 10 وجهات: ' + e.title + '">' +
-        '<span class="deal-img"><img src="' + e.img + '" alt="' + e.title + '" loading="lazy" decoding="async" /><span class="off-badge">−' + off + '% عند أرخص مزوّد</span><span class="rank-badge" aria-hidden="true">#' + (i + 1) + '</span></span>' +
+      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, ctxSub(e.ctx, "sf_top10")) + '" target="_blank" rel="sponsored noopener" aria-label="' + ufill(L.rankAria, {n:(i + 1), title:e.title}) + '">' +
+        '<span class="deal-img"><img src="' + e.img + '" alt="' + e.title + '" loading="lazy" decoding="async" /><span class="off-badge">' + ufill(L.offBadge, {off:off}) + '</span><span class="rank-badge" aria-hidden="true">#' + (i + 1) + '</span></span>' +
         '<span class="deal-body"><span class="route-name">' + e.title + '</span><span class="who">' + e.who + '</span>' +
-        '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">ابتداءً من</span> ' + fmt(e.priceDzd) + '</span><span class="old">' + fmt(e.oldDzd) + '</span>' +
-        '<span class="via">الأرخص عند ' + e.prov + ' — وفّرت ' + fmtDiff(e.oldDzd, e.priceDzd) + ' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span>' +
+        '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">' + L.fromLbl + '</span> ' + fmt(e.priceDzd) + '</span><span class="old">' + fmt(e.oldDzd) + '</span>' +
+        '<span class="via">' + ufill(L.viaLine, {prov:e.prov, diff:fmtDiff(e.oldDzd, e.priceDzd)}) + '</span></span>' +
         dealAlertHTML(e) + '</span></a>';
     }).join("");
   }
@@ -399,7 +507,7 @@
   }
   function dateTxt(id){
     var v = $(id).value; if(!v) return "—";
-    try { return new Date(v+"T12:00:00").toLocaleDateString("ar",{weekday:"long", day:"numeric", month:"long"}); } catch(e){ return v; }
+    try { return new Date(v+"T12:00:00").toLocaleDateString(LOCALES[curLang()],{weekday:"long", day:"numeric", month:"long"}); } catch(e){ return v; }
   }
   function travelersN(){ return parseInt($("travelers").value,10)||1; }
   function cleanCity(v){ return (v||"").replace(/\s*\([A-Z]{3}\)\s*/g,"").trim(); }
@@ -417,10 +525,11 @@
     }
     var minP = Math.min.apply(null, days.map(function(x){ return x.price; }));
     $("flexDays").innerHTML = days.map(function(x){
-      var lbl = x.date.toLocaleDateString("ar",{weekday:"short"}) + " " + x.date.getDate() + "/" + (x.date.getMonth()+1);
+      var L = U();
+      var lbl = x.date.toLocaleDateString(LOCALES[curLang()],{weekday:"short"}) + " " + x.date.getDate() + "/" + (x.date.getMonth()+1);
       var cls = "flex-day" + (x.off===0 ? " sel" : "") + (x.price===minP ? " lowest" : "");
-      var save = x.price < days[3].price ? '<span class="save">وفّر ' + fmt(days[3].price - x.price) + '</span>' : '<span class="save">&nbsp;</span>';
-      return '<button type="button" class="'+cls+'" data-flexoff="'+x.off+'"><span class="d">'+lbl+'</span><span class="p">من '+fmt(x.price)+'</span>'+save+'</button>';
+      var save = x.price < days[3].price ? '<span class="save">' + ufill(L.flexSave, {amt:fmt(days[3].price - x.price)}) + '</span>' : '<span class="save">&nbsp;</span>';
+      return '<button type="button" class="'+cls+'" data-flexoff="'+x.off+'"><span class="d">'+lbl+'</span><span class="p">' + ufill(L.flexFrom, {amt:fmt(x.price)}) + '</span>'+save+'</button>';
     }).join("");
     strip.classList.add("show");
     document.querySelectorAll("[data-flexoff]").forEach(function(b){
@@ -430,14 +539,14 @@
         var b2 = new Date($("dateBack").value); b2.setDate(b2.getDate() + (+b.getAttribute("data-flexoff")));
         $("dateBack").value = iso(b2);
         runSearch(false);
-        showToast("تبدّل تاريخ الذهاب — الأسعار تحدّثت ✓");
+        showToast(U().toastFlex);
       });
     });
   }
 
   /* ---------- card builders ---------- */
   function favBtn(key){
-    return '<button class="fav'+(favorites[key]?" on":"")+'" data-fav="'+key+'" aria-label="حفظ في المفضلة"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.2 4.5 6.1 4.5c2.2 0 3.7 1.2 4.6 2.7.4.7 2.2.7 2.6 0 .9-1.5 2.4-2.7 4.6-2.7 3.9 0 5.7 4.1 4.1 7.2C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,1)"/></svg></button>';
+    return '<button class="fav'+(favorites[key]?" on":"")+'" data-fav="'+key+'" aria-label="'+U().favAria+'"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.2 4.5 6.1 4.5c2.2 0 3.7 1.2 4.6 2.7.4.7 2.2.7 2.6 0 .9-1.5 2.4-2.7 4.6-2.7 3.9 0 5.7 4.1 4.1 7.2C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,1)"/></svg></button>';
   }
   /* معرّفات وجهات موثّقة من صفحات المزودين أنفسهم (تدقيق §8، 2026-11-30؛ حصاد موسّع site10، 2026-12-01).
      TRIP_CITY_IDS أدناه خريطة حُصدت لروابط Trip.com (198 مدينة، مُتحقَّق منها بصفحات المزوّد نفسه)؛ أُزيل Trip.com
@@ -505,53 +614,57 @@
     unit = unit || 1;
     var list = provList(base, seed, kind, ovr);
     return list.map(function(p, i){
-      return '<div class="prov-row'+(i===0?" cheapest":"")+'"><span class="pn">'+p.name+(i===0?' <span class="best-tag">الأرخص ✓</span>':"")+'</span><span class="pp"><span class="from-lbl" style="display:inline">ابتداءً من</span> '+fmtStay(p.price, unit)+'</span><a class="pick" href="'+provURL(p.name, kind, ctx)+'" target="_blank" rel="sponsored noopener" data-pick="'+p.name+'">السعر الحي</a></div>';
+      var L = U();
+      return '<div class="prov-row'+(i===0?" cheapest":"")+'"><span class="pn">'+p.name+(i===0?' <span class="best-tag">'+L.bestTag+'</span>':"")+'</span><span class="pp"><span class="from-lbl" style="display:inline">'+L.fromLbl+'</span> '+fmtStay(p.price, unit)+'</span><a class="pick" href="'+provURL(p.name, kind, ctx)+'" target="_blank" rel="sponsored noopener" data-pick="'+p.name+'">'+L.livePrice+'</a></div>';
     }).join("");
   }
   function flightCard(f, idx){
+    var L = U();
     var seed = seedFor("flight", idx);
     var ch = cheapest(f.price, seed, "flight", f.prov), pr = priciest(f.price, seed, "flight", f.prov);
     var direct = f.stops.indexOf("مباشرة")===0;
     return '<article class="rcard"><div class="rcard-top"><div class="rcard-main">' +
-      '<div class="airline-row"><span class="airline-logo">'+initials(f.airline)+'</span><b>'+f.airline+'</b>'+favBtn("f"+idx)+'<span class="rate">تقييم <b>★ '+f.rating+'</b></span></div>' +
-      '<div class="route"><span class="tm">'+f.dep+'<small>'+(f.airport?f.airport:f.to===cleanCity($("fromInput").value)?"":"")+cleanCity(f.from)+'</small></span>' +
-      '<span class="mid"><span class="dur">'+f.durTxt+'</span><span class="track"><i></i></span><span class="stops'+(direct?"":" stop")+'">'+f.stops+'</span></span>' +
-      '<span class="tm">'+f.arr+'<small>'+(f.airport?f.airport+" · ":"")+f.to+'</small></span></div>' +
-      '<div class="meta-line"><span>🧳 '+f.bag+'</span>'+(f.nearby?'<span style="color:var(--blue);font-weight:800">مطار قريب بديل</span>':"")+'<span>قارنّا '+PROVIDERS_BY_KIND.flight.length+' مزوّدين لهذه الرحلة</span></div></div>' +
-      '<div class="rcard-side"><span class="save-badge">وفّرت '+fmtDiff(pr.price, ch.price)+' <span class="pct">أرخص بـ '+Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))+'%</span></span><span class="best-tag">✓ الأرخص عند '+ch.name+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
-      '<span class="from-lbl">ابتداءً من</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">'+(tripType==="oneway"?"ذهاب فقط":"ذهاب وعودة")+' · للشخص</span>' +
-      '<a class="book-btn" data-bk-kind="flight" href="'+provURL(ch.name, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights"})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
-      '<button class="compare-btn" data-compare="pc-f'+idx+'">إخفاء المقارنة ▴</button></div></div>' +
+      '<div class="airline-row"><span class="airline-logo">'+initials(f.airline)+'</span><b>'+f.airline+'</b>'+favBtn("f"+idx)+'<span class="rate">'+L.ratingWord+' <b>★ '+f.rating+'</b></span></div>' +
+      '<div class="route"><span class="tm">'+f.dep+'<small>'+(f.airport?f.airport:f.to===cleanCity($("fromInput").value)?"":"")+dispCity(f.from)+'</small></span>' +
+      '<span class="mid"><span class="dur">'+dispDur(f.durTxt)+'</span><span class="track"><i></i></span><span class="stops'+(direct?"":" stop")+'">'+dispStops(f.stops)+'</span></span>' +
+      '<span class="tm">'+f.arr+'<small>'+(f.airport?f.airport+" · ":"")+dispCity(f.to)+'</small></span></div>' +
+      '<div class="meta-line"><span>🧳 '+dispBag(f.bag)+'</span>'+(f.nearby?'<span style="color:var(--blue);font-weight:800">'+L.nearbyAlt+'</span>':"")+'<span>'+ufill(L.comparedFlight, {n:PROVIDERS_BY_KIND.flight.length})+'</span></div></div>' +
+      '<div class="rcard-side"><span class="save-badge">'+ufill(L.savedWord, {diff:fmtDiff(pr.price, ch.price)})+' <span class="pct">'+ufill(L.cheaperByPct, {pct:Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))})+'</span></span><span class="best-tag">'+ufill(L.cheapestAtTag, {prov:ch.name})+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
+      '<span class="from-lbl">'+L.fromLbl+'</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">'+(tripType==="oneway"?L.perPersonOneWay:L.perPersonRound)+'</span>' +
+      '<a class="book-btn" data-bk-kind="flight" href="'+provURL(ch.name, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights"})+'" target="_blank" rel="sponsored noopener">'+L.viewDeal+'</a>' +
+      '<button class="compare-btn" data-compare="pc-f'+idx+'">'+L.hideCompare+'</button></div></div>' +
       '<div class="prov-list open" id="pc-f'+idx+'">'+provRowsHTML(f.price, seed, 1, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights"}, f.prov)+'</div></article>';
   }
   function starsTxt(n){ if(!n) return ""; return "★".repeat(Math.max(0, Math.min(5, Math.round(n)))); }
-  function ratingLabel(r){ if(r==null) return ""; return r>=9 ? "استثنائي" : r>=8.5 ? "ممتاز" : r>=8 ? "جيد جداً" : r>=7 ? "جيد" : r>=6 ? "مقبول" : "أساسي"; } /* وصف التقييم مشتق من درجة التقييم نفسها فقط — لا عدد مراجعات مخترع */
+  function ratingLabel(r){ if(r==null) return ""; var L = U(); return r>=9 ? L.rl9 : r>=8.5 ? L.rl85 : r>=8 ? L.rl8 : r>=7 ? L.rl7 : r>=6 ? L.rl6 : L.rlLow; } /* وصف التقييم مشتق من درجة التقييم نفسها فقط — لا عدد مراجعات مخترع */
   function hotelCard(h, idx){
+    var L = U();
     var seed = seedFor("hotel", idx);
     var ch = cheapest(h.price, seed, "hotel"), pr = priciest(h.price, seed, "hotel");
     var pl = hotelPlace(h);
     var n = nights();
-    return '<article class="rcard"><div class="img-head"><img src="'+h.img+'" alt="'+h.name+' — '+h.city+'" loading="lazy" decoding="async" /><span class="tag">'+h.city+'</span>'+favBtn("h"+idx)+'</div>' +
-      '<div class="rcard-top"><div class="rcard-main"><span class="stars">'+starsTxt(h.stars)+'</span> '+(h.rating!=null?'<span class="rate-chip"><b class="rate-score">'+h.rating+'</b><span class="rate-lbl">'+ratingLabel(h.rating)+'</span><span class="rate-cap">تقييم الضيوف /10</span></span> ':'')+'<span class="cmp-chip">قارنّا '+PROVIDERS_BY_KIND.hotel.length+' مزوّدين</span>' +
-      '<h3 style="margin:4px 0 4px;font-size:18px;font-weight:900;line-height:1.4">'+h.name+'</h3><div class="loc-line">📍 '+h.city+(pl && pl.country ? '، ' + pl.country : '')+'</div><div class="meta-line" style="margin-top:2px"><span>'+h.note+'</span></div>' +
-      (pl ? '<button type="button" class="place-link" data-place-dir="'+h.city+'" data-place-country="'+(h.country||"")+'">المزيد في '+h.city+' ← '+pl.country+' ← '+pl.cont+'</button>' : "") + '</div>' +
-      '<div class="rcard-side"><span class="save-badge">وفّرت '+fmtDiff(pr.price, ch.price)+' <span class="pct">أرخص بـ '+Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))+'%</span></span><span class="best-tag">✓ الأرخص عند '+ch.name+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
-      '<span class="from-lbl">ابتداءً من</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">لليلة الواحدة</span>' +
-      '<span class="side-total">المجموع لـ '+n+(n===1?' ليلة':' ليالٍ')+': '+fmtStay(ch.price, n)+'</span>' +
-      '<a class="book-btn" data-bk-kind="hotel" href="'+provURL(ch.name, "hotel", {hotelCity:h.city, hotelName:h.name, sub:"sf_hotels"})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
-      '<button class="compare-btn" data-compare="pc-h'+idx+'">إخفاء المقارنة ▴</button></div></div>' +
+    return '<article class="rcard"><div class="img-head"><img src="'+h.img+'" alt="'+h.name+' — '+dispCity(h.city)+'" loading="lazy" decoding="async" /><span class="tag">'+dispCity(h.city)+'</span>'+favBtn("h"+idx)+'</div>' +
+      '<div class="rcard-top"><div class="rcard-main"><span class="stars">'+starsTxt(h.stars)+'</span> '+(h.rating!=null?'<span class="rate-chip"><b class="rate-score">'+h.rating+'</b><span class="rate-lbl">'+ratingLabel(h.rating)+'</span><span class="rate-cap">'+L.guestRatingCap+'</span></span> ':'')+'<span class="cmp-chip">'+ufill(L.comparedN, {n:PROVIDERS_BY_KIND.hotel.length})+'</span>' +
+      '<h3 style="margin:4px 0 4px;font-size:18px;font-weight:900;line-height:1.4">'+h.name+'</h3><div class="loc-line">📍 '+dispCity(h.city)+(pl && pl.country ? (curLang()==="ar" ? '، ' : ', ') + (curLang()==="ar" ? pl.country : (pl.countryEn || dispCountry(pl.country))) : '')+'</div><div class="meta-line" style="margin-top:2px"><span>'+h.note+'</span></div>' +
+      (pl ? '<button type="button" class="place-link" data-place-dir="'+h.city+'" data-place-country="'+(h.country||"")+'">'+ufill(L.moreIn, {city:dispCity(h.city), country:(curLang()==="ar" ? pl.country : (pl.countryEn || dispCountry(pl.country))), cont:dispCont(pl.cont)})+'</button>' : "") + '</div>' +
+      '<div class="rcard-side"><span class="save-badge">'+ufill(L.savedWord, {diff:fmtDiff(pr.price, ch.price)})+' <span class="pct">'+ufill(L.cheaperByPct, {pct:Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))})+'</span></span><span class="best-tag">'+ufill(L.cheapestAtTag, {prov:ch.name})+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
+      '<span class="from-lbl">'+L.fromLbl+'</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">'+L.perNight+'</span>' +
+      '<span class="side-total">'+totalNightsTxt(n, fmtStay(ch.price, n))+'</span>' +
+      '<a class="book-btn" data-bk-kind="hotel" href="'+provURL(ch.name, "hotel", {hotelCity:h.city, hotelName:h.name, sub:"sf_hotels"})+'" target="_blank" rel="sponsored noopener">'+L.viewDeal+'</a>' +
+      '<button class="compare-btn" data-compare="pc-h'+idx+'">'+L.hideCompare+'</button></div></div>' +
       '<div class="prov-list open" id="pc-h'+idx+'">'+provRowsHTML(h.price, seed, 1, "hotel", {hotelCity:h.city, hotelName:h.name, sub:"sf_hotels"})+'</div></article>';
   }
   function tripCard(t, idx){
+    var L = U();
     var seed = seedFor("trip", idx);
     var ch = cheapest(t.price, seed, "trip"), pr = priciest(t.price, seed, "trip");
-    return '<article class="rcard"><div class="img-head"><img src="'+t.img+'" alt="'+t.name+'" loading="lazy" decoding="async" /><span class="tag">'+t.days+' أيام · باقة كاملة</span>'+favBtn("t"+idx)+'</div>' +
+    return '<article class="rcard"><div class="img-head"><img src="'+t.img+'" alt="'+t.name+'" loading="lazy" decoding="async" /><span class="tag">'+ufill(L.tripTagDays, {days:t.days})+'</span>'+favBtn("t"+idx)+'</div>' +
       '<div class="rcard-top"><div class="rcard-main"><h3 style="margin:0 0 4px;font-size:18px;font-weight:900;line-height:1.4">'+t.name+'</h3>' +
-      '<div class="meta-line" style="margin-top:2px"><span>'+t.note+'</span><span>تقييم <b style="color:var(--gold)">★ '+t.rating+'</b></span></div></div>' +
-      '<div class="rcard-side"><span class="save-badge">وفّرت '+fmtDiff(pr.price, ch.price)+' <span class="pct">أرخص بـ '+Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))+'%</span></span><span class="best-tag">✓ الأرخص عند '+ch.name+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
-      '<span class="from-lbl">ابتداءً من</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">للشخص · رحلة كاملة</span>' +
-      '<a class="book-btn" data-bk-kind="trip" href="'+provURL(ch.name, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips"})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
-      '<button class="compare-btn" data-compare="pc-t'+idx+'">إخفاء المقارنة ▴</button></div></div>' +
+      '<div class="meta-line" style="margin-top:2px"><span>'+t.note+'</span><span>'+L.ratingWord+' <b style="color:var(--gold)">★ '+t.rating+'</b></span></div></div>' +
+      '<div class="rcard-side"><span class="save-badge">'+ufill(L.savedWord, {diff:fmtDiff(pr.price, ch.price)})+' <span class="pct">'+ufill(L.cheaperByPct, {pct:Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))})+'</span></span><span class="best-tag">'+ufill(L.cheapestAtTag, {prov:ch.name})+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
+      '<span class="from-lbl">'+L.fromLbl+'</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">'+L.perPersonFullTrip+'</span>' +
+      '<a class="book-btn" data-bk-kind="trip" href="'+provURL(ch.name, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips"})+'" target="_blank" rel="sponsored noopener">'+L.viewDeal+'</a>' +
+      '<button class="compare-btn" data-compare="pc-t'+idx+'">'+L.hideCompare+'</button></div></div>' +
       '<div class="prov-list open" id="pc-t'+idx+'">'+provRowsHTML(t.price, seed, 1, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips"})+'</div></article>';
   }
 
@@ -674,8 +787,8 @@
     if(currentType==="flight"){
       var pool = FLIGHTS.map(function(f,i){ return {data:f, idx:i, disp: cheapest(f.price, seedFor("flight", i), "flight", f.prov).price}; });
       if(nearbyOn) NEARBY_FLIGHTS.forEach(function(f,i){ pool.push({data:f, idx:100+i, disp: cheapest(f.price, seedFor("flight", 100+i), "flight", f.prov).price}); });
-      $("resultsTitle").textContent = dest ? ("رحلات إلى " + dest) : "أفضل عروض الطائرات";
-      $("resultsSub").textContent = "كل سعر «ابتداءً من» هو الأرخص بين " + PROVIDERS_BY_KIND.flight.length + " مزوّدين لنفس الرحلة، والسعر الحي النهائي عند الشريك." + (nearbyOn ? " تشمل النتائج مطارات قريبة بديلة." : "") + (directOn ? " مباشرة فقط." : "");
+      $("resultsTitle").textContent = dest ? ufill(U().flightsTo, {dest:dispCity(dest)}) : U().bestFlights;
+      $("resultsSub").textContent = ufill(U().flightSubBase, {n:PROVIDERS_BY_KIND.flight.length}) + (nearbyOn ? U().flightSubNearby : "") + (directOn ? U().flightSubDirect : "");
       items = pool.filter(function(x){ return !dest || x.data.to.indexOf(dest)>-1 || dest.indexOf(x.data.to)>-1; })
         .filter(function(x){ return !directOn || x.data.stops.indexOf("مباشرة")===0; })
         .filter(function(x){ return x.disp <= maxP; });
@@ -683,16 +796,16 @@
       if(items.length) baseCheapest = items[0].disp;
       html = items.map(function(x){ return flightCard(x.data, x.idx); }).join("");
     } else if(currentType==="hotel"){
-      $("resultsTitle").textContent = dest ? ("فنادق في " + dest) : "أفضل عروض الفنادق";
-      $("resultsSub").textContent = "أسعار الليلة الواحدة «ابتداءً من» — كل سعر هو الأرخص بين " + PROVIDERS_BY_KIND.hotel.length + " مزوّدين لنفس الغرفة، والسعر الحي النهائي عند الشريك. إقامتك: " + nights() + (nights()===1?" ليلة":" ليالٍ") + ".";
+      $("resultsTitle").textContent = dest ? ufill(U().hotelsIn, {dest:dispCity(dest)}) : U().bestHotels;
+      $("resultsSub").textContent = ufill(U().hotelSub, {np:PROVIDERS_BY_KIND.hotel.length, ns:nights(), nightWord:(nights()===1 ? U().nightOne : U().nightMany)});
       items = HOTELS.map(function(h,i){ return {data:h, idx:i, disp: cheapest(h.price, seedFor("hotel", i), "hotel").price}; })
         .filter(function(x){ return !dest || (place ? canonCityOf(x.data.city)===dest : (x.data.city.indexOf(dest)>-1 || dest.indexOf(x.data.city)>-1)); })
         .filter(function(x){ return x.disp <= maxP; });
       items.sort(function(a,b){ return sort==="rating" ? b.data.rating-a.data.rating : a.disp-b.disp; });
       html = items.map(function(x){ return hotelCard(x.data, x.idx); }).join("");
     } else {
-      $("resultsTitle").textContent = dest ? ("رحلات منظمة إلى " + dest) : "أفضل الرحلات المنظمة";
-      $("resultsSub").textContent = "باقات كاملة بسعر واحد — قارنّا كل باقة عند " + PROVIDERS_BY_KIND.trip.length + " مزوّدين وبرزنا الأرخص.";
+      $("resultsTitle").textContent = dest ? ufill(U().tripsTo, {dest:dispCity(dest)}) : U().bestTrips;
+      $("resultsSub").textContent = ufill(U().tripSub, {n:PROVIDERS_BY_KIND.trip.length});
       items = TRIPS.map(function(t,i){ return {data:t, idx:i, disp: cheapest(t.price, seedFor("trip", i), "trip").price}; })
         .filter(function(x){ return !dest || (place ? canonCityOf(x.data.city)===dest : (x.data.city.indexOf(dest)>-1 || dest.indexOf(x.data.city)>-1)); })
         .filter(function(x){ return x.disp <= maxP; });
@@ -703,14 +816,14 @@
     renderFlex(baseCheapest);
     updateResCrumbs(place, dest);
     if(!html && place){
-      $("resultCount").textContent = "بطاقة بحث حي خاصة بـ" + place.ar;
+      $("resultCount").textContent = ufill(U().liveCardFor, {place:dispPlace(place)});
       $("resultsList").innerHTML = placeCardHTML(place);
     } else if(!html && dest && /[a-zA-Z]/.test(dest)){
-      $("resultCount").textContent = "بطاقة بحث حي";
+      $("resultCount").textContent = U().liveCard;
       $("resultsList").innerHTML = placeCardHTML({ar:dest, en:dest, country:"", cont:"", iata:""});
     } else {
-      $("resultCount").textContent = items.length + (items.length===1 ? " عرض" : " عروض");
-      $("resultsList").innerHTML = html || '<div class="empty">ما لقينا حتى عرض بهذه الشروط. جرّب ترفع الميزانية، تطفي «مباشرة فقط»، أو تبدّل الوجهة.</div>';
+      $("resultCount").textContent = items.length + " " + (items.length===1 ? U().offersOne : U().offersMany);
+      $("resultsList").innerHTML = html || '<div class="empty">' + U().emptyResults + '</div>';
     }
     bindCardButtons();
     if(scroll) $("results").scrollIntoView({behavior:"smooth"});
@@ -731,12 +844,12 @@
   }
   function closeModal(){ $("modalBack").classList.remove("open"); }
   $("modalClose").addEventListener("click", closeModal);
-  $("modalOk").addEventListener("click", function(){ closeModal(); if(modalCheapestUrl) window.open(modalCheapestUrl, "_blank", "noopener"); showToast("يفتح البحث الحي عند الشريك ✓ — السعر النهائي يُؤكَّد قبل الدفع"); });
+  $("modalOk").addEventListener("click", function(){ closeModal(); if(modalCheapestUrl) window.open(modalCheapestUrl, "_blank", "noopener"); showToast(U().toastModalOk); });
   $("modalBack").addEventListener("click", function(e){ if(e.target===this) closeModal(); });
 
   function bindPicks(scope){
     scope.querySelectorAll("[data-pick]").forEach(function(b){
-      b.addEventListener("click", function(){ showToast("يفتح بحثاً حياً عند شريكنا لنفس العرض — السعر النهائي يُؤكَّد هناك قبل الدفع"); });
+      b.addEventListener("click", function(){ showToast(U().toastPick); });
     });
   }
 
@@ -746,14 +859,14 @@
         var k = btn.getAttribute("data-fav");
         favorites[k] = !favorites[k];
         document.querySelectorAll('[data-fav="'+k+'"]').forEach(function(x){ x.classList.toggle("on", !!favorites[k]); });
-        showToast(favorites[k] ? "تزاد في المفضلة ♥" : "تنحّى من المفضلة");
+        showToast(favorites[k] ? U().toastFavAdd : U().toastFavRemove);
       });
     });
     document.querySelectorAll("[data-compare]").forEach(function(btn){
       btn.addEventListener("click", function(){
         var el = $(btn.getAttribute("data-compare"));
         var open = el.classList.toggle("open");
-        btn.textContent = open ? "إخفاء المقارنة ▴" : "قارن أسعار المزوّدين ▾";
+        btn.textContent = open ? U().hideCompare : U().showCompare;
       });
     });
     bindPicks($("resultsList"));
@@ -769,8 +882,8 @@
     $("cabinField").style.display = isFlight ? "" : "none";
     $("tripTypeSeg").style.display = isFlight ? "" : "none";
     $("travelClass").style.display = isFlight ? "" : "none";
-    $("destLabel").textContent = isHotel ? "المدينة / الوجهة" : (t==="trip" ? "وجهة الرحلة" : "إلى");
-    $("dateGoLabel").textContent = isHotel ? "الوصول" : "الذهاب";
+    $("destLabel").textContent = isHotel ? U().labelDestHotel : (t==="trip" ? U().labelDestTrip : U().labelDestTo);
+    $("dateGoLabel").textContent = isHotel ? U().labelDateHotel : U().labelDateGo;
     $("returnField").style.display = (tripType==="oneway" && isFlight) ? "none" : "";
     runSearch(false);
   }
@@ -801,7 +914,7 @@
     });
   }
   chip("flexChip", function(on){ flexOn = on; });
-  chip("nearbyChip", function(on){ nearbyOn = on; if(on) showToast("تفعّلت المطارات القريبة — زادت عروض بديلة أرخص"); });
+  chip("nearbyChip", function(on){ nearbyOn = on; if(on) showToast(U().toastNearby); });
   chip("directChip", function(on){ directOn = on; });
 
   $("swapBtn").addEventListener("click", function(){
@@ -811,7 +924,7 @@
   $("sortBy").addEventListener("change", function(){ runSearch(false); });
   $("maxPrice").addEventListener("input", function(){
     var v = parseInt(this.value,10);
-    $("maxPriceLabel").textContent = v>=250000 ? "الكل" : ("حتى " + fmt(v));
+    $("maxPriceLabel").textContent = v>=250000 ? U().maxAll : ufill(U().maxUpTo, {amt:fmt(v)});
     runSearch(false);
   });
   $("currency").addEventListener("change", function(){
@@ -819,7 +932,7 @@
     document.querySelectorAll("[data-price]").forEach(function(el){ el.textContent = fmt(parseInt(el.getAttribute("data-price"),10)); });
     document.querySelectorAll("[data-price-old]").forEach(function(el){ el.textContent = fmt(parseInt(el.getAttribute("data-price-old"),10)); });
     var v = parseInt($("maxPrice").value,10);
-    $("maxPriceLabel").textContent = v>=250000 ? "الكل" : ("حتى " + fmt(v));
+    $("maxPriceLabel").textContent = v>=250000 ? U().maxAll : ufill(U().maxUpTo, {amt:fmt(v)});
     renderDeals(); renderDests(); renderBudget(); renderTop10(); runSearch(false);
   });
 
@@ -844,25 +957,29 @@
     return "https://search.hotellook.com/?destination=" + encodeURIComponent(enName) + "&checkIn=" + $("dateGo").value + "&checkOut=" + $("dateBack").value + "&adults=" + travelersN() + "&" + affP(sub);
   }
   function placeCardHTML(p){
-    var path = p.cont ? '<nav class="crumbs" style="margin:0 0 4px"><span>الرئيسية</span><span class="sep">←</span><span>'+p.cont+'</span><span class="sep">←</span><span>'+p.country+'</span><span class="sep">←</span><span class="cur">'+p.ar+'</span></nav>' : "";
+    var L = U();
+    var dName = dispPlace(p);
+    var dCountry = (curLang()==="ar") ? p.country : (p.countryEn || dispCountry(p.country));
+    var path = p.cont ? '<nav class="crumbs" style="margin:0 0 4px"><span>'+L.crumbHome+'</span><span class="sep">←</span><span>'+dispCont(p.cont)+'</span><span class="sep">←</span><span>'+dCountry+'</span><span class="sep">←</span><span class="cur">'+dName+'</span></nav>' : "";
+    var head = (curLang()==="ar") ? p.ar+' <span class="en-name" dir="ltr">'+p.en+'</span>' : p.en+' <span class="en-name" dir="rtl">'+p.ar+'</span>';
     return '<div class="place-card">' + path +
-      '<h3>'+p.ar+' <span class="en-name" dir="ltr">'+p.en+'</span></h3>' +
-      '<p>لا توجد بطاقات فنادق موثقة محلياً في '+p.ar+' بعد — لكن لا نهاية مسدودة: بحثنا الحي عند شريكنا يعرض فنادق وطائرات <b style="color:var(--ink)">'+p.ar+'</b> نفسها بالضبط، بتواريخك وعدد مسافريك، وبنفس وعد أفضل سعر.</p>' +
+      '<h3>'+head+'</h3>' +
+      '<p>'+ufill(L.placeCardText, {city:dName})+'</p>' +
       '<div class="actions">' +
-      '<a class="go-live" href="'+hotellookURL(p.en, "sf_guide")+'" target="_blank" rel="sponsored noopener">ابحث حياً عن فنادق '+p.ar+' — Hotellook</a>' +
-      (aviaURL(cleanCity($("fromInput").value) || "باريس", p.ar, "sf_guide") ? '<a class="go-fly" href="'+aviaURL(cleanCity($("fromInput").value) || "باريس", p.ar, "sf_guide")+'" target="_blank" rel="sponsored noopener">رحلات إلى '+p.ar+'</a>' : '<span class="go-fly-off">لا مطار دولي في '+p.ar+' نفسها — بحث الفنادق الحي فوق يخصّها هي بالضبط</span>') +
-      (p.cont ? '<a class="go-dir" href="#world" data-place-dir="'+p.ar+'">موضع '+p.ar+' في دليل دول العالم</a>' : "") +
+      '<a class="go-live" href="'+hotellookURL(p.en, "sf_guide")+'" target="_blank" rel="sponsored noopener">'+ufill(L.liveHotelsBtn, {city:dName})+'</a>' +
+      (aviaURL(cleanCity($("fromInput").value) || "باريس", p.ar, "sf_guide") ? '<a class="go-fly" href="'+aviaURL(cleanCity($("fromInput").value) || "باريس", p.ar, "sf_guide")+'" target="_blank" rel="sponsored noopener">'+ufill(L.flightsToBtn, {city:dName})+'</a>' : '<span class="go-fly-off">'+ufill(L.noAirport, {city:dName})+'</span>') +
+      (p.cont ? '<a class="go-dir" href="#world" data-place-dir="'+p.ar+'">'+ufill(L.placeInDir, {city:dName})+'</a>' : "") +
       '</div></div>';
   }
   function updateResCrumbs(place, dest){
     var el = $("resCrumbs"); if(!el) return;
     if(place){
-      el.innerHTML = '<button type="button" data-crumb="home">الرئيسية</button><span class="sep">←</span>' +
-        '<button type="button" data-crumb="cont" data-v="'+place.cont+'">'+place.cont+'</button><span class="sep">←</span>' +
-        '<button type="button" data-crumb="country" data-v="'+place.ar+'">'+place.country+'</button><span class="sep">←</span>' +
-        '<span class="cur">'+place.ar+'</span>';
+      el.innerHTML = '<button type="button" data-crumb="home">'+U().crumbHome+'</button><span class="sep">←</span>' +
+        '<button type="button" data-crumb="cont" data-v="'+place.cont+'">'+dispCont(place.cont)+'</button><span class="sep">←</span>' +
+        '<button type="button" data-crumb="country" data-v="'+place.ar+'">'+(curLang()==="ar" ? place.country : (place.countryEn || dispCountry(place.country)))+'</button><span class="sep">←</span>' +
+        '<span class="cur">'+dispPlace(place)+'</span>';
     } else {
-      el.innerHTML = '<button type="button" data-crumb="home">الرئيسية</button><span class="sep">←</span><span class="cur">نتائج البحث'+(dest ? ': '+dest : '')+'</span>';
+      el.innerHTML = '<button type="button" data-crumb="home">'+U().crumbHome+'</button><span class="sep">←</span><span class="cur">'+U().crumbSearch+(dest ? ': '+dispCity(dest) : '')+'</span>';
     }
   }
 
@@ -886,7 +1003,8 @@
     return [cap].concat(arr);
   }
   function chipHTML(place, cap){
-    return '<button type="button" class="city-chip'+(cap?' cap':'')+'" data-place-go="'+place.ar+'">'+place.ar+' <small dir="ltr">'+place.en+'</small></button>';
+    if(curLang()==="ar") return '<button type="button" class="city-chip'+(cap?' cap':'')+'" data-place-go="'+place.ar+'">'+place.ar+' <small dir="ltr">'+place.en+'</small></button>';
+    return '<button type="button" class="city-chip'+(cap?' cap':'')+'" data-place-go="'+place.ar+'">'+place.en+' <small dir="rtl">'+place.ar+'</small></button>';
   }
   function buildCountryBody(bodyEl, contName, co){
     var cities = sortedCities(co);
@@ -896,24 +1014,26 @@
   }
   function renderDirectory(){
     if(typeof WORLD === "undefined") return;
+    var L = U();
     var totalCountries = 0;
     $("dirStats").innerHTML =
-      '<div class="dir-stat"><b>'+WORLD.reduce(function(a,c){ return a + c[1].length; }, 0)+'</b><span>دولة وإقليماً في العالم</span></div>' +
-      '<div class="dir-stat"><b>'+PLACES.length.toLocaleString("fr-FR").replace(/,/g," ")+'</b><span>مدينة وبلدة وقرية موثقة</span></div>' +
-      '<div class="dir-stat"><b>'+HOTELS.length+'</b><span>فندقاً موثقاً ببطاقات مقارنة</span></div>' +
-      '<div class="dir-stat"><b>6</b><span>قارات — بلا دولة ناقصة</span></div>';
-    $("dirCrumbs").innerHTML = '<span class="cur">الرئيسية</span><span class="sep">←</span><span>دليل دول العالم</span>' + WORLD.map(function(c){ return '<span class="sep">·</span><button type="button" data-crumb="cont" data-v="'+c[0]+'">'+c[0]+'</button>'; }).join("");
-    $("contNav").innerHTML = WORLD.map(function(c, i){ return '<button type="button" data-cont-jump="'+i+'">'+c[0]+' ('+c[1].length+' دولة)</button>'; }).join("");
+      '<div class="dir-stat"><b>'+WORLD.reduce(function(a,c){ return a + c[1].length; }, 0)+'</b><span>'+L.dirStatCountries+'</span></div>' +
+      '<div class="dir-stat"><b>'+PLACES.length.toLocaleString("fr-FR").replace(/,/g," ")+'</b><span>'+L.dirStatCities+'</span></div>' +
+      '<div class="dir-stat"><b>'+HOTELS.length+'</b><span>'+L.dirStatHotels+'</span></div>' +
+      '<div class="dir-stat"><b>6</b><span>'+L.dirStatConts+'</span></div>';
+    $("dirCrumbs").innerHTML = '<span class="cur">'+L.crumbHome+'</span><span class="sep">←</span><span>'+L.dirGuideTitle+'</span>' + WORLD.map(function(c){ return '<span class="sep">·</span><button type="button" data-crumb="cont" data-v="'+c[0]+'">'+dispCont(c[0])+'</button>'; }).join("");
+    $("contNav").innerHTML = WORLD.map(function(c, i){ return '<button type="button" data-cont-jump="'+i+'">'+dispCont(c[0])+' ('+c[1].length+' '+L.countriesWord+')</button>'; }).join("");
     $("dirTree").innerHTML = WORLD.map(function(cont, ci){
       var countries = cont[1].slice().sort(function(a,b){ return a[0].localeCompare(b[0], "ar"); });
-      return '<div class="cont-block" id="cont-'+ci+'"><div class="cont-title"><h3>'+cont[0]+'</h3><span>'+cont[1].length+' دولة وإقليماً</span></div>' +
+      return '<div class="cont-block" id="cont-'+ci+'"><div class="cont-title"><h3>'+dispCont(cont[0])+'</h3><span>'+ufill(L.contCountries, {n:cont[1].length})+'</span></div>' +
         countries.map(function(co){
           var nCities = co[3].split(",").length;
           var nHotels = countryHotelsCount(co[0]);
           totalCountries++;
+          var cMain = (curLang()==="ar") ? co[0] : co[1], cSub = (curLang()==="ar") ? co[1] : co[0];
           return '<div class="country" data-cont="'+cont[0]+'" data-country="'+co[0]+'">' +
-            '<button type="button" class="country-head" data-country-head="'+co[0]+'"><span>'+co[0]+'</span><span class="en" dir="ltr">'+co[1]+'</span>' +
-            '<span class="cnt"><span class="n-badge">'+nCities+' مكاناً</span>' + (nHotels ? '<span class="h-badge">'+nHotels+' فندقاً موثقاً</span>' : '') + '<span class="chev">▾</span></span></button>' +
+            '<button type="button" class="country-head" data-country-head="'+co[0]+'"><span>'+cMain+'</span><span class="en" dir="'+(curLang()==="ar" ? "ltr" : "rtl")+'">'+cSub+'</span>' +
+            '<span class="cnt"><span class="n-badge">'+ufill(L.placesBadge, {n:nCities})+'</span>' + (nHotels ? '<span class="h-badge">'+ufill(L.hotelsBadge, {n:nHotels})+'</span>' : '') + '<span class="chev">▾</span></span></button>' +
             '<div class="country-body" data-body="'+co[0]+'"></div></div>';
         }).join("") + '</div>';
     }).join("");
@@ -996,9 +1116,12 @@
         var cities = sortedCities(co).filter(function(c){ return countryHit || c.ar.toLowerCase().indexOf(q)>-1 || c.en.toLowerCase().indexOf(q)>-1; });
         if(!countryHit && !cities.length) return;
         any = true;
-        html += '<div class="country open" style="border-color:var(--blue)"><div class="country-head" style="cursor:default"><span>'+markTxt(co[0], q)+'</span><span class="en" dir="ltr">'+markTxt(co[1], q)+'</span><span class="cnt"><span class="n-badge">'+cont[0]+'</span></span></div>' +
+        var fMain = (curLang()==="ar") ? markTxt(co[0], q) : markTxt(co[1], q), fSub = (curLang()==="ar") ? markTxt(co[1], q) : markTxt(co[0], q);
+        html += '<div class="country open" style="border-color:var(--blue)"><div class="country-head" style="cursor:default"><span>'+fMain+'</span><span class="en" dir="'+(curLang()==="ar" ? "ltr" : "rtl")+'">'+fSub+'</span><span class="cnt"><span class="n-badge">'+dispCont(cont[0])+'</span></span></div>' +
           '<div class="country-body" style="display:block"><div class="city-chips">' +
-          cities.map(function(c, i){ return '<button type="button" class="city-chip'+(countryHit && i===0 ? ' cap' : '')+'" data-place-go="'+c.ar+'">'+markTxt(c.ar, q)+' <small dir="ltr">'+markTxt(c.en, q)+'</small></button>'; }).join("") +
+          cities.map(function(c, i){ return (curLang()==="ar")
+            ? '<button type="button" class="city-chip'+(countryHit && i===0 ? ' cap' : '')+'" data-place-go="'+c.ar+'">'+markTxt(c.ar, q)+' <small dir="ltr">'+markTxt(c.en, q)+'</small></button>'
+            : '<button type="button" class="city-chip'+(countryHit && i===0 ? ' cap' : '')+'" data-place-go="'+c.ar+'">'+markTxt(c.en, q)+' <small dir="rtl">'+markTxt(c.ar, q)+'</small></button>'; }).join("") +
           '</div></div></div>';
       });
     });
@@ -1324,6 +1447,7 @@
     if(lang === "fr") return "hôtels";
     return "hotels";
   }
+  function agDispCity(c){ return AG_LANG === "ar" ? c : (CITY_EN[cleanCity(c)] || c); }
   function agDestText(S){
     var citySet = {};
     HOTELS.forEach(function(h){ citySet[canonCityOf(h.city)] = 1; });
@@ -1345,7 +1469,7 @@
   function agPlainLive(place, S){ return "[بحث حي] " + place.ar + " (" + place.country + ")"; }
   function agHotelCard(x, S){
     var h = x.h, ch = cheapest(h.price, seedFor("hotel", x.idx), "hotel"), pr = priciest(h.price, seedFor("hotel", x.idx), "hotel");
-    return '<div class="ag-card"><div class="ag-card-name">' + h.name + ' — ' + h.city + '</div>' +
+    return '<div class="ag-card"><div class="ag-card-name">' + h.name + ' — ' + agDispCity(h.city) + '</div>' +
       '<div class="ag-card-meta">' + starsTxt(h.stars) + ' · ' + (h.rating!=null ? S.starsGuests + ' ★ ' + h.rating + '/10 · ' : '') + S.perNight + '</div>' +
       '<div class="ag-card-price"><span class="from">' + S.fromLbl + '</span> ' + fmt(ch.price) + ' <span class="old">' + fmt(pr.price) + '</span></div>' +
       agSaveBadge(ch, pr, S) +
@@ -1355,7 +1479,7 @@
   }
   function agFlightCard(x, S){
     var f = x.f, ch = cheapest(f.price, seedFor("flight", x.idx), "flight", f.prov), pr = priciest(f.price, seedFor("flight", x.idx), "flight", f.prov);
-    return '<div class="ag-card"><div class="ag-card-name">' + f.airline + ' — ' + f.from + ' ← ' + f.to + '</div>' +
+    return '<div class="ag-card"><div class="ag-card-name">' + f.airline + ' — ' + agDispCity(f.from) + ' ← ' + agDispCity(f.to) + '</div>' +
       '<div class="ag-card-meta">' + f.dep + ' ← ' + f.arr + ' · ' + f.durTxt + ' · ' + f.stops + ' · ★ ' + f.rating + '</div>' +
       '<div class="ag-card-price"><span class="from">' + S.fromLbl + '</span> ' + fmt(ch.price) + ' <span class="old">' + fmt(pr.price) + '</span></div>' +
       agSaveBadge(ch, pr, S) +
@@ -1376,18 +1500,18 @@
   function agLiveCard(place, S){
     var from = cleanCity($("fromInput").value) || "باريس";
     return '<div class="ag-card"><div class="ag-card-name">' + place.ar + ' <span style="color:var(--muted);font-size:13px" dir="ltr">' + place.en + '</span></div>' +
-      '<a class="ag-book" href="' + hotellookURL(place.en, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveHotelBtn, {city: place.ar}) + '</a>' +
-      (aviaURL(from, place.ar, "sf_chat") ? '<a class="ag-book alt" href="' + aviaURL(from, place.ar, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveFlightBtn, {city: place.ar}) + '</a>' : '') +
+      '<a class="ag-book" href="' + hotellookURL(place.en, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveHotelBtn, {city: (AG_LANG === "ar" ? place.ar : place.en)}) + '</a>' +
+      (aviaURL(from, place.ar, "sf_chat") ? '<a class="ag-book alt" href="' + aviaURL(from, place.ar, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveFlightBtn, {city: (AG_LANG === "ar" ? place.ar : place.en)}) + '</a>' : '') +
       '<div class="ag-honest">' + S.honesty + '</div></div>';
   }
   function agLiveFlightCard(a, b, S){
     var u = aviaURL(a, b, "sf_chat");
     if(!u){
-      return '<div class="ag-card"><div class="ag-card-name">' + a + ' ← ' + b + '</div>' +
-        '<a class="ag-book" href="' + hotellookURL(CITY_EN[cleanCity(b)] || b, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveHotelBtn, {city: b}) + '</a>' +
+      return '<div class="ag-card"><div class="ag-card-name">' + agDispCity(a) + ' ← ' + agDispCity(b) + '</div>' +
+        '<a class="ag-book" href="' + hotellookURL(CITY_EN[cleanCity(b)] || b, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveHotelBtn, {city: agDispCity(b)}) + '</a>' +
         '<div class="ag-honest">' + S.honesty + '</div></div>';
     }
-    return '<div class="ag-card"><div class="ag-card-name">' + a + ' ← ' + b + '</div>' +
+    return '<div class="ag-card"><div class="ag-card-name">' + agDispCity(a) + ' ← ' + agDispCity(b) + '</div>' +
       '<a class="ag-book" data-bk-kind="flight" href="' + u + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
       '<div class="ag-honest">' + S.honesty + '</div></div>';
   }
@@ -1987,15 +2111,16 @@
       var tEl = card && card.querySelector ? card.querySelector("h3, .rcard-name, .ag-card-name, .route-name") : null;
       var pEl = card && card.querySelector ? card.querySelector(".new, .side-price") : null;
       var host = ""; try { host = new URL(a.href).hostname; } catch(e){}
-      var prov = PROV[host] || host || "المزود";
+      var S = window.__sfStr ? window.__sfStr() : null, F = window.__sfFill;
+      var prov = PROV[host] || host || (S ? S.bkProvider : "المزود");
       var bg = ov.querySelector(".bk-bg"), fg = ov.querySelector(".bk-fg");
       ov.classList.toggle("bk-flight", kind === "flight");
       ov.classList.toggle("bk-stay", kind !== "flight");
       if(kind === "flight"){ bg.style.backgroundImage = "url('assets/hero.webp')"; }
       else if(img && img.src){ bg.style.backgroundImage = "url('" + img.src + "')"; fg.src = img.src; }
       else { bg.style.backgroundImage = "url('assets/hero.webp')"; fg.removeAttribute("src"); }
-      ov.querySelector(".bk-title").textContent = tEl ? tEl.textContent.trim() : "عرضك المختار في سفرنا";
-      ov.querySelector(".bk-meta").textContent = "الأرخص عند " + prov + (pEl ? " · " + pEl.textContent.trim() : "") + " — فتحنا لك صفحة المزود في نافذة جديدة، أكمل حجزك هناك بأمان. ولو ما تفتحتش النافذة، اضغط الزر تحت.";
+      ov.querySelector(".bk-title").textContent = tEl ? tEl.textContent.trim() : (S ? S.bkDefaultTitle : "عرضك المختار في سفرنا");
+      ov.querySelector(".bk-meta").textContent = (S && F) ? F(S.bkMeta, {prov:prov, price:(pEl ? " · " + pEl.textContent.trim() : "")}) : ("الأرخص عند " + prov + (pEl ? " · " + pEl.textContent.trim() : "") + " — فتحنا لك صفحة المزود في نافذة جديدة، أكمل حجزك هناك بأمان. ولو ما تفتحتش النافذة، اضغط الزر تحت.");
       ov.querySelector(".bk-go").href = a.href;
       ov.hidden = false;
       if(document.body && document.body.style) document.body.style.overflow = "hidden";
@@ -2022,6 +2147,18 @@
       emptyEl = document.getElementById("partnersEmpty"),
       countEl = document.getElementById("partnersCount");
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
+  var PROF_I18N = {
+    "وكالة سفر وسياحة": { fr:"Agence de voyages et de tourisme", en:"Travel & tourism agency", es:"Agencia de viajes y turismo", ru:"Агентство путешествий и туризма" },
+    "وكالة حج وعمرة": { fr:"Agence Hajj et Omra", en:"Hajj & Umrah agency", es:"Agencia de Hajj y Umrah", ru:"Агентство хаджа и умры" },
+    "وكالة عمرة": { fr:"Agence Omra", en:"Umrah agency", es:"Agencia de Umrah", ru:"Агентство умры" },
+    "وكالة سفر إلكترونية": { fr:"Agence de voyages en ligne", en:"Online travel agency", es:"Agencia de viajes en línea", ru:"Онлайн-агентство путешествий" },
+    "رحلات صحراوية وسياحة": { fr:"Excursions désertiques et tourisme", en:"Desert tours & tourism", es:"Excursiones al desierto y turismo", ru:"Пустынные туры и туризм" },
+    "وكالة سفر وسياحة وكراء سيارات": { fr:"Agence de voyages, tourisme et location de voitures", en:"Travel, tourism & car rental agency", es:"Agencia de viajes, turismo y alquiler de coches", ru:"Агентство путешествий, туризма и аренды авто" }
+  };
+  function plang(){ return window.__sfCurLang ? window.__sfCurLang() : "ar"; }
+  function pstr(){ return window.__sfStr ? window.__sfStr() : null; }
+  function pfill(t, m){ return window.__sfFill ? window.__sfFill(t, m) : t; }
+  function profDisp(pr){ var l = plang(); return (l !== "ar" && PROF_I18N[pr] && PROF_I18N[pr][l]) || pr; }
   var cities = [], profs = [];
   PARTNERS.forEach(function(p){
     if(cities.indexOf(p.c) < 0) cities.push(p.c);
@@ -2031,14 +2168,15 @@
   cities.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; cityEl.appendChild(o); });
   profs.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; profEl.appendChild(o); });
   function card(p){
+    var S = pstr();
     var h = '<article class="partner-card">';
-    h += '<div class="pc-top"><h3>' + esc(p.n) + '</h3>' + (p.v ? '<span class="pc-badge">✓ موثّق</span>' : '') + '</div>';
-    h += '<p class="pc-prof">' + esc(p.p) + ' · ' + esc(p.c) + '</p>';
+    h += '<div class="pc-top"><h3>' + esc(p.n) + '</h3>' + (p.v ? '<span class="pc-badge">' + (S ? S.partnerVerified : "✓ موثّق") + '</span>' : '') + '</div>';
+    h += '<p class="pc-prof">' + esc(profDisp(p.p)) + ' · ' + esc(p.c) + '</p>';
     if(p.cov) h += '<p class="pc-cov">📍 ' + esc(p.cov) + '</p>';
     if(p.d) h += '<p class="pc-desc">' + esc(p.d) + '</p>';
     if(p.veh) h += '<p class="pc-veh">🚗 ' + esc(p.veh) + '</p>';
-    h += '<div class="pc-actions"><a class="pc-call" href="tel:' + esc(p.tel) + '" aria-label="اتصال بـ' + esc(p.n) + '">📞 <span dir="ltr">' + esc(p.ph) + '</span></a>';
-    if(p.wa) h += '<a class="pc-wa" href="https://wa.me/' + esc(p.wa) + '" target="_blank" rel="noopener">واتساب</a>';
+    h += '<div class="pc-actions"><a class="pc-call" href="tel:' + esc(p.tel) + '" aria-label="' + (S ? pfill(S.partnerCallAria, {name:esc(p.n)}) : ("اتصال بـ" + esc(p.n))) + '">📞 <span dir="ltr">' + esc(p.ph) + '</span></a>';
+    if(p.wa) h += '<a class="pc-wa" href="https://wa.me/' + esc(p.wa) + '" target="_blank" rel="noopener">' + (S ? S.partnerWhats : "واتساب") + '</a>';
     h += '</div></article>';
     return h;
   }
@@ -2051,12 +2189,16 @@
       return true;
     });
     grid.innerHTML = list.map(card).join("");
-    if(countEl) countEl.textContent = list.length + " / " + PARTNERS.length + " شريك";
+    if(countEl) countEl.textContent = pstr() ? pfill(pstr().partnerCount, {a:list.length, b:PARTNERS.length}) : (list.length + " / " + PARTNERS.length + " شريك");
     if(emptyEl) emptyEl.style.display = list.length ? "none" : "block";
   }
   searchEl.addEventListener("input", render);
   cityEl.addEventListener("change", render);
   profEl.addEventListener("change", render);
+  window.__sfPartnersLang = function(){
+    if(profEl) Array.prototype.forEach.call(profEl.options, function(o){ if(o.value) o.textContent = profDisp(o.value); });
+    render();
+  };
   render();
   document.querySelectorAll("[data-open-chat]").forEach(function(btn){
     btn.addEventListener("click", function(){
