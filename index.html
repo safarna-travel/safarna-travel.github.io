@@ -71,6 +71,13 @@
       </a>
       <span class="spacer"></span>
       <div class="head-meta">
+        <div class="lang-bar" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+          <button type="button" data-lang="ar" aria-pressed="true">العربية</button>
+          <button type="button" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
         <label class="sr" for="currency">العملة</label>
         <select class="cur-select" id="currency" aria-label="اختيار العملة">
           <option value="EUR" selected>€ · EUR</option>
@@ -82,29 +89,28 @@
     <nav class="main-nav" aria-label="أقسام الموقع">
       <button type="button" data-navtab="flight" aria-selected="true">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2 0v5.3l-8.5 5v2l8.5-2.6v5l-2.3 1.7v1.4l3.3-1 3.3 1v-1.4L13 17.9v-5l8.5 2.6z"/></svg>
-        طائرات
+        <span class="sf-i18n" data-en="Flights" data-fr="Vols" data-es="Vuelos" data-ru="Рейсы">طائرات</span>
       </button>
       <button type="button" data-navtab="hotel" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16h4v2H2v-2h2zm4-14v3h3V7H8zm0 5v3h3v-3H8zm5-5v3h1V7h-1zm0 5v3h1v-3h-1zM18 9h2a1 1 0 0 1 1 1v11h-3V9z"/></svg>
-        فنادق
+        <span class="sf-i18n" data-en="Hotels" data-fr="Hôtels" data-es="Hoteles" data-ru="Отели">فنادق</span>
       </button>
       <button type="button" data-navtab="trip" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-        رحلات منظمة
+        <span class="sf-i18n" data-en="Organised trips" data-fr="Voyages organisés" data-es="Viajes organizados" data-ru="Организованные туры">رحلات منظمة</span>
       </button>
       <a class="nav-fleet" href="fleet.html" aria-label="للشركات — صفحة الأسطول والخدمات الأرضية">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4zM6 18.5A1.5 1.5 0 1 1 7.5 17 1.5 1.5 0 0 1 6 18.5zm13.5-9 1.96 2.5H17V9.5h2.5zm-1.5 9a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 18 18.5z"/></svg>
         <span id="navFleetLbl" data-ar="للشركات" data-fr="Entreprises" data-en="For Companies" data-es="Empresas" data-ru="Для компаний">للشركات</span>
       </a>
-      <script>(function(){try{var l=(navigator.language||"ar").slice(0,2).toLowerCase();var s=document.getElementById("navFleetLbl");if(s){var t=s.getAttribute("data-"+l);if(t)s.textContent=t;}}catch(e){}})();</script>
-      <a href="#top">بحث</a>
-      <a href="#top10">🏆 الأرخص</a>
-      <a href="#world">دليل العالم</a>
-      <a href="#couponsSec">الكوبونات</a>
-      <a href="#partners">شركاؤنا وخدماتنا</a>
+      <a href="#top" class="sf-i18n" data-en="Search" data-fr="Recherche" data-es="Buscar" data-ru="Поиск">بحث</a>
+      <a href="#top10" class="sf-i18n" data-en="🏆 Cheapest" data-fr="🏆 Les moins chers" data-es="🏆 Lo más barato" data-ru="🏆 Самое дешёвое">🏆 الأرخص</a>
+      <a href="#world" class="sf-i18n" data-en="World guide" data-fr="Guide du monde" data-es="Guía del mundo" data-ru="Путеводитель по миру">دليل العالم</a>
+      <a href="#couponsSec" class="sf-i18n" data-en="Coupons" data-fr="Coupons" data-es="Cupones" data-ru="Купоны">الكوبونات</a>
+      <a href="#partners" class="sf-i18n" data-en="Our partners &amp; services" data-fr="Nos partenaires et services" data-es="Nuestros socios y servicios" data-ru="Наши партнёры и услуги">شركاؤنا وخدماتنا</a>
       <a href="#discover-algeria"><span class="dz-i18n hv-i18n" data-en="Discover Algeria" data-fr="Découvrir l'Algérie" data-es="Descubre Argelia" data-ru="Откройте Алжир">اكتشف الجزائر</span></a>
-      <a href="#about">من نحن</a>
-      <a href="#gifts">🎁 هدايا</a>
+      <a href="#about" class="sf-i18n" data-en="About us" data-fr="À propos" data-es="Sobre nosotros" data-ru="О нас">من نحن</a>
+      <a href="#gifts" class="sf-i18n" data-en="🎁 Gifts" data-fr="🎁 Cadeaux" data-es="🎁 Regalos" data-ru="🎁 Подарки">🎁 هدايا</a>
     </nav>
   </div>
 </header>
@@ -113,74 +119,74 @@
   <picture><source srcset="assets/hero.webp" type="image/webp" /><img class="hero-photo" src="assets/hero.jpg" alt="" aria-hidden="true" fetchpriority="high" width="3870" height="2575" /></picture>
   <div class="hero-shade"></div>
   <div class="wrap hero-in">
-    <span class="promo-ribbon">🔥 صفقات اليوم — أسعار منخفضة بزاف، وتتجدّد كل يوم</span><span class="mascot-wrap"><span class="mascot" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><rect x="8" y="30" width="13" height="21" rx="6" fill="#f59e0b"/><rect x="11.5" y="37" width="6" height="7" rx="2" fill="#d97706"/><rect x="25" y="48" width="6" height="9" rx="3" fill="#1e40af"/><rect x="34" y="48" width="6" height="9" rx="3" fill="#1e40af"/><rect x="21" y="28" width="23" height="23" rx="9" fill="#0d9488"/><path d="M23 34 Q16 40 17 47" stroke="#0d9488" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="17" cy="48" r="3.4" fill="#f2c094"/><g class="m-arm"><path d="M42 33 Q52 28 54 17" stroke="#0d9488" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="54" cy="15" r="3.8" fill="#f2c094"/></g><circle cx="32" cy="18" r="11" fill="#f2c094"/><path d="M21 17 a11 11 0 0 1 22 0 Z" fill="#2563eb"/><rect x="18.5" y="16" width="27" height="3.4" rx="1.7" fill="#1d4ed8"/><circle cx="28" cy="19.5" r="1.6" fill="#20303c"/><circle cx="36" cy="19.5" r="1.6" fill="#20303c"/><circle cx="24.5" cy="22.5" r="1.8" fill="#f0a35e" opacity=".55"/><circle cx="39.5" cy="22.5" r="1.8" fill="#f0a35e" opacity=".55"/><path d="M28 24 Q32 27 36 24" stroke="#20303c" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span class="gift-bubble" id="giftBubble" role="dialog" aria-label="هدايا وعروض مجانية" hidden><button type="button" class="gb-close" id="giftBubbleClose" aria-label="إغلاق">×</button><span class="gb-text">🎁 عندنا هدايا وعروض مجانية ليك!</span><a class="gb-cta" href="#gifts" id="giftBubbleCta">شوف الهدايا</a></span></span>
-    <h1>أرخص الطائرات والفنادق، <span class="hl">في بحث واحد.</span></h1>
-    <p class="lead"><b>نحن نقدم فوارق الأسعار — ونحجز المكان.</b> نفس العرض عند كل المزوّدين في وقت واحد، والأرخص يبرز بالأخضر — بلا تسجيل وبلا رسوم خفية.</p>
+    <span class="sf-i18n promo-ribbon" data-en="🔥 Today's deals — very low prices, refreshed every day" data-fr="🔥 Offres du jour — des prix très bas, renouvelés chaque jour" data-es="🔥 Ofertas de hoy — precios muy bajos, renovados cada día" data-ru="🔥 Сделки дня — очень низкие цены, обновляются каждый день">🔥 صفقات اليوم — أسعار منخفضة بزاف، وتتجدّد كل يوم</span><span class="mascot-wrap"><span class="mascot" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><rect x="8" y="30" width="13" height="21" rx="6" fill="#f59e0b"/><rect x="11.5" y="37" width="6" height="7" rx="2" fill="#d97706"/><rect x="25" y="48" width="6" height="9" rx="3" fill="#1e40af"/><rect x="34" y="48" width="6" height="9" rx="3" fill="#1e40af"/><rect x="21" y="28" width="23" height="23" rx="9" fill="#0d9488"/><path d="M23 34 Q16 40 17 47" stroke="#0d9488" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="17" cy="48" r="3.4" fill="#f2c094"/><g class="m-arm"><path d="M42 33 Q52 28 54 17" stroke="#0d9488" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="54" cy="15" r="3.8" fill="#f2c094"/></g><circle cx="32" cy="18" r="11" fill="#f2c094"/><path d="M21 17 a11 11 0 0 1 22 0 Z" fill="#2563eb"/><rect x="18.5" y="16" width="27" height="3.4" rx="1.7" fill="#1d4ed8"/><circle cx="28" cy="19.5" r="1.6" fill="#20303c"/><circle cx="36" cy="19.5" r="1.6" fill="#20303c"/><circle cx="24.5" cy="22.5" r="1.8" fill="#f0a35e" opacity=".55"/><circle cx="39.5" cy="22.5" r="1.8" fill="#f0a35e" opacity=".55"/><path d="M28 24 Q32 27 36 24" stroke="#20303c" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span class="gift-bubble" id="giftBubble" role="dialog" aria-label="هدايا وعروض مجانية" hidden><button type="button" class="gb-close" id="giftBubbleClose" aria-label="إغلاق">×</button><span class="sf-i18n gb-text" data-en="🎁 We have free gifts and offers for you!" data-fr="🎁 Nous avons des cadeaux et offres gratuites pour vous !" data-es="🎁 ¡Tenemos regalos y ofertas gratis para ti!" data-ru="🎁 У нас есть бесплатные подарки и предложения для вас!">🎁 عندنا هدايا وعروض مجانية ليك!</span><a class="sf-i18n gb-cta" href="#gifts" id="giftBubbleCta" data-en="See the gifts" data-fr="Voir les cadeaux" data-es="Ver los regalos" data-ru="Смотреть подарки">شوف الهدايا</a></span></span>
+    <h1><span class="sf-i18n" data-en="The cheapest flights and hotels," data-fr="Les vols et hôtels les moins chers," data-es="Los vuelos y hoteles más baratos," data-ru="Самые дешёвые авиабилеты и отели —">أرخص الطائرات والفنادق،</span> <span class="hl sf-i18n" data-en="in one search." data-fr="en une seule recherche." data-es="en una sola búsqueda." data-ru="в одном поиске.">في بحث واحد.</span></h1>
+    <p class="lead"><b class="sf-i18n" data-en="We surface the price differences — and book the spot." data-fr="Nous révélons les écarts de prix — et réservons la place." data-es="Mostramos las diferencias de precio — y reservamos el lugar." data-ru="Мы показываем разницу в ценах — и бронируем место.">نحن نقدم فوارق الأسعار — ونحجز المكان.</b><span class="sf-i18n" data-en=" The same offer at every provider at once, with the cheapest highlighted in green — no sign-up, no hidden fees." data-fr=" La même offre chez tous les fournisseurs en même temps, la moins chère en vert — sans inscription ni frais cachés." data-es=" La misma oferta en todos los proveedores a la vez, la más barata en verde — sin registro ni cargos ocultos." data-ru=" Одно и то же предложение у всех поставщиков сразу, самое дешёвое подсвечено зелёным — без регистрации и скрытых сборов."> نفس العرض عند كل المزوّدين في وقت واحد، والأرخص يبرز بالأخضر — بلا تسجيل وبلا رسوم خفية.</span></p>
 
     <form id="searchForm" novalidate>
       <div class="opt-row">
         <div class="seg" role="group" aria-label="نوع الرحلة" id="tripTypeSeg">
-          <button type="button" data-tt="round" aria-pressed="true">ذهاب وعودة</button>
-          <button type="button" data-tt="oneway" aria-pressed="false">ذهاب فقط</button>
+          <button type="button" data-tt="round" aria-pressed="true" class="sf-i18n" data-en="Round trip" data-fr="Aller-retour" data-es="Ida y vuelta" data-ru="Туда и обратно">ذهاب وعودة</button>
+          <button type="button" data-tt="oneway" aria-pressed="false" class="sf-i18n" data-en="One way" data-fr="Aller simple" data-es="Solo ida" data-ru="В одну сторону">ذهاب فقط</button>
         </div>
         <label class="sr" for="travelClass">الدرجة</label>
         <select class="opt-select" id="travelClass">
-          <option value="eco" selected>الدرجة الاقتصادية</option>
-          <option value="business">درجة الأعمال</option>
+          <option value="eco" selected class="sf-i18n" data-en="Economy class" data-fr="Classe économique" data-es="Clase económica" data-ru="Эконом-класс">الدرجة الاقتصادية</option>
+          <option value="business" class="sf-i18n" data-en="Business class" data-fr="Classe affaires" data-es="Clase ejecutiva" data-ru="Бизнес-класс">درجة الأعمال</option>
         </select>
         <label class="sr" for="travelers">المسافرون</label>
         <select class="opt-select" id="travelers">
-          <option value="1">مسافر واحد</option>
-          <option value="2" selected>مسافران</option>
-          <option value="3">3 مسافرين</option>
-          <option value="4">4 مسافرين</option>
-          <option value="5">5 مسافرين</option>
-          <option value="6">6+ مسافرين</option>
+          <option value="1" class="sf-i18n" data-en="1 traveller" data-fr="1 voyageur" data-es="1 viajero" data-ru="1 пассажир">مسافر واحد</option>
+          <option value="2" selected class="sf-i18n" data-en="2 travellers" data-fr="2 voyageurs" data-es="2 viajeros" data-ru="2 пассажира">مسافران</option>
+          <option value="3" class="sf-i18n" data-en="3 travellers" data-fr="3 voyageurs" data-es="3 viajeros" data-ru="3 пассажира">3 مسافرين</option>
+          <option value="4" class="sf-i18n" data-en="4 travellers" data-fr="4 voyageurs" data-es="4 viajeros" data-ru="4 пассажира">4 مسافرين</option>
+          <option value="5" class="sf-i18n" data-en="5 travellers" data-fr="5 voyageurs" data-es="5 viajeros" data-ru="5 пассажиров">5 مسافرين</option>
+          <option value="6" class="sf-i18n" data-en="6+ travellers" data-fr="6 voyageurs et +" data-es="6+ viajeros" data-ru="6+ пассажиров">6+ مسافرين</option>
         </select>
       </div>
 
       <div class="searchbar">
         <div class="seg-field" id="fromField">
-          <label for="fromInput">من</label>
+          <label for="fromInput" class="sf-i18n" data-en="From" data-fr="Départ" data-es="Desde" data-ru="Откуда">من</label>
           <input id="fromInput" list="cities" value="باريس" autocomplete="off" />
           <button type="button" class="swap-btn" id="swapBtn" aria-label="تبديل مدينتي الانطلاق والوصول">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>
           </button>
         </div>
         <div class="seg-field">
-          <label for="destInput" id="destLabel">إلى</label>
-          <input id="destInput" list="cities" value="لندن" placeholder="مدينة أو بلد أو مطار" autocomplete="off" />
+          <label for="destInput" id="destLabel" class="sf-i18n" data-en="To" data-fr="Destination" data-es="Hasta" data-ru="Куда">إلى</label>
+          <input id="destInput" list="cities" value="لندن" placeholder="مدينة أو بلد أو مطار" data-ph-en="City, country or airport" data-ph-fr="Ville, pays ou aéroport" data-ph-es="Ciudad, país o aeropuerto" data-ph-ru="Город, страна или аэропорт" autocomplete="off" />
         </div>
         <div class="seg-field">
-          <label for="dateGo" id="dateGoLabel">الذهاب</label>
+          <label for="dateGo" id="dateGoLabel" class="sf-i18n" data-en="Departure" data-fr="Départ" data-es="Salida" data-ru="Вылет">الذهاب</label>
           <input type="date" id="dateGo" />
         </div>
         <div class="seg-field" id="returnField">
-          <label for="dateBack">العودة</label>
+          <label for="dateBack" class="sf-i18n" data-en="Return" data-fr="Retour" data-es="Regreso" data-ru="Возврат">العودة</label>
           <input type="date" id="dateBack" />
         </div>
         <div class="seg-field" id="cabinField">
-          <label for="cabinSel">المقصورة والأمتعة</label>
+          <label for="cabinSel" class="sf-i18n" data-en="Cabin &amp; baggage" data-fr="Cabine et bagages" data-es="Cabina y equipaje" data-ru="Салон и багаж">المقصورة والأمتعة</label>
           <select id="cabinSel">
-            <option value="bag" selected>مع أمتعة مسجّلة</option>
-            <option value="hand">أمتعة يد فقط (أرخص)</option>
+            <option value="bag" selected class="sf-i18n" data-en="With checked baggage" data-fr="Avec bagage enregistré" data-es="Con equipaje facturado" data-ru="С зарегистрированным багажом">مع أمتعة مسجّلة</option>
+            <option value="hand" class="sf-i18n" data-en="Hand baggage only (cheapest)" data-fr="Bagage à main seulement (moins cher)" data-es="Solo equipaje de mano (más barato)" data-ru="Только ручная кладь (дешевле)">أمتعة يد فقط (أرخص)</option>
           </select>
         </div>
-        <button class="search-go" type="submit">ابحث وقارن</button>
+        <button class="sf-i18n search-go" type="submit" data-en="Search &amp; compare" data-fr="Rechercher et comparer" data-es="Buscar y comparar" data-ru="Искать и сравнить">ابحث وقارن</button>
       </div>
 
       <div class="hint-row">
         <button type="button" class="hint-chip" id="flexChip" aria-pressed="true">
           <span class="box">✓</span>
-          <span>تواريخ مرنة ±3 أيام<small>نشوف لك أرخص يوم حول تاريخك</small></span>
+          <span><span class="sf-i18n" data-en="Flexible dates ±3 days" data-fr="Dates flexibles ±3 jours" data-es="Fechas flexibles ±3 días" data-ru="Гибкие даты ±3 дня">تواريخ مرنة ±3 أيام</span><small class="sf-i18n" data-en="We find the cheapest day around your date" data-fr="Nous trouvons le jour le moins cher autour de votre date" data-es="Buscamos el día más barato cerca de tu fecha" data-ru="Найдём самый дешёвый день рядом с вашей датой">نشوف لك أرخص يوم حول تاريخك</small></span>
         </button>
         <button type="button" class="hint-chip" id="nearbyChip" aria-pressed="false">
           <span class="box">✓</span>
-          <span>زيد مطارات قريبة<small>مطارات بديلة تنقّص السعر أحياناً</small></span>
+          <span><span class="sf-i18n" data-en="Add nearby airports" data-fr="Ajouter les aéroports proches" data-es="Añadir aeropuertos cercanos" data-ru="Добавить ближайшие аэропорты">زيد مطارات قريبة</span><small class="sf-i18n" data-en="Alternative airports sometimes lower the price" data-fr="Des aéroports alternatifs baissent parfois le prix" data-es="Los aeropuertos alternativos a veces bajan el precio" data-ru="Альтернативные аэропорты иногда снижают цену">مطارات بديلة تنقّص السعر أحياناً</small></span>
         </button>
         <button type="button" class="hint-chip" id="directChip" aria-pressed="false">
           <span class="box">✓</span>
-          <span>رحلات مباشرة فقط<small>بلا توقفات ولا انتظار</small></span>
+          <span><span class="sf-i18n" data-en="Direct flights only" data-fr="Vols directs seulement" data-es="Solo vuelos directos" data-ru="Только прямые рейсы">رحلات مباشرة فقط</span><small class="sf-i18n" data-en="No stopovers, no waiting" data-fr="Sans escales ni attente" data-es="Sin escalas ni esperas" data-ru="Без пересадок и ожидания">بلا توقفات ولا انتظار</small></span>
         </button>
       </div>
 
@@ -223,7 +229,7 @@
         <option value="لاغوس"></option><option value="Lagos"></option><option value="أبوجا"></option><option value="Abuja"></option><option value="نيروبي"></option><option value="Nairobi"></option><option value="مدينة زنجبار"></option><option value="Zanzibar"></option><option value="دار السلام"></option><option value="Dar es Salaam"></option><option value="أديس أبابا"></option><option value="Addis Ababa"></option><option value="كيب تاون"></option><option value="Cape Town"></option><option value="جوهانسبرغ"></option><option value="Johannesburg"></option><option value="ديربان"></option><option value="Durban"></option><option value="لواندا"></option><option value="Luanda"></option><option value="مابوتو"></option><option value="Maputo"></option><option value="أنتاناناريفو"></option><option value="Antananarivo"></option>
       </datalist>
     </form>
-    <div class="hero-stats" aria-label="سفرنا في أرقام"><span><b>232</b> دولة وإقليماً</span><span><b>8,140</b> مدينة وبلدة</span><span><b>420</b> فندقاً موثقاً</span><span><b>🎟️</b> كوبونات موثّقة من المزوّدين</span></div>
+    <div class="hero-stats" aria-label="سفرنا في أرقام"><span><b>232</b> <span class="sf-i18n" data-en="countries &amp; territories" data-fr="pays et territoires" data-es="países y territorios" data-ru="стран и территорий">دولة وإقليماً</span></span><span><b>8,140</b> <span class="sf-i18n" data-en="cities &amp; towns" data-fr="villes et localités" data-es="ciudades y localidades" data-ru="городов и населённых пунктов">مدينة وبلدة</span></span><span><b>420</b> <span class="sf-i18n" data-en="verified hotels" data-fr="hôtels vérifiés" data-es="hoteles verificados" data-ru="проверенных отелей">فندقاً موثقاً</span></span><span><b>🎟️</b> <span class="sf-i18n" data-en="coupons verified with the providers" data-fr="coupons vérifiés chez les fournisseurs" data-es="cupones verificados con los proveedores" data-ru="купоны, проверенные у поставщиков">كوبونات موثّقة من المزوّدين</span></span></div>
   </div>
 </div>
 
@@ -280,7 +286,6 @@
     </div>
   </div>
 </section>
-<script>(function(){try{var l=(navigator.language||"ar").slice(0,2).toLowerCase();if(l==="ar")return;var els=document.querySelectorAll(".hv-i18n");for(var i=0;i<els.length;i++){var t=els[i].getAttribute("data-"+l);if(t)els[i].textContent=t;}}catch(e){}})();</script>
 <script>(function(){
 function hvAttempt(fn){return new Promise(function(res){try{var r=fn();if(r&&typeof r.catch==="function"){r.then(function(){res(true);},function(){res(false);});}else{res(true);}}catch(e){res(false);}});}
 function hvToggle(btn){
@@ -339,14 +344,14 @@ document.addEventListener("click",function(e){
 <main class="wrap">
 
   <section id="top10">
-    <div class="sec-head"><h2 id="top10Title">🏆 أرخص 10 وجهات هذا الشهر — ديسمبر 2026</h2></div>
+    <div class="sec-head"><h2 id="top10Title" class="sf-i18n" data-en="🏆 Top 10 cheapest destinations this month — December 2026" data-fr="🏆 Les 10 destinations les moins chères ce mois-ci — décembre 2026" data-es="🏆 Los 10 destinos más baratos de este mes — diciembre de 2026" data-ru="🏆 10 самых дешёвых направлений этого месяца — декабрь 2026">🏆 أرخص 10 وجهات هذا الشهر — ديسمبر 2026</h2></div>
     <p class="sec-sub" id="top10Sub">أرخص عشر وجهات من عروض الموقع الحالية — رحلات وفنادق مرتّبة من الأرخص، وكل سعر «ابتداءً من» يُؤكَّد حياً عند المزوّد.</p>
     <div class="deals" id="top10Grid"></div>
     <p class="sec-sub bf-note">الأسعار «ابتداءً من» للمقارنة — السعر النهائي يُؤكَّد عند المزوّد.</p>
   </section>
 
   <section id="budget">
-    <div class="sec-head"><h2>💰 وين تسافر بميزانيتك؟</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="💰 Where can your budget take you?" data-fr="💰 Où pouvez-vous voyager avec votre budget ?" data-es="💰 ¿Adónde puedes viajar con tu presupuesto?" data-ru="💰 Куда вы можете поехать на свой бюджет?">💰 وين تسافر بميزانيتك؟</h2></div>
     <p class="sec-sub">حدّد ميزانيتك — ونوريك أرخص الوجهات اللي تقدر عليها من عروض الموقع، مرتّبة من الأرخص للأغلى.</p>
     <div class="bf-controls">
       <div class="bf-slider-row">
@@ -375,7 +380,7 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="gifts">
-    <div class="sec-head"><h2>🎁 هدايا وعروض مجانية</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="🎁 Free gifts &amp; offers" data-fr="🎁 Cadeaux et offres gratuites" data-es="🎁 Regalos y ofertas gratis" data-ru="🎁 Бесплатные подарки и предложения">🎁 هدايا وعروض مجانية</h2></div>
     <p class="sec-sub">عروض مجانية حقيقية — تحققنا منها في الصفحات الرسمية لأصحابها بتاريخ 2 ديسمبر 2026. بلا أكواد من مواقع تجميع وبلا وعود كاذبة: الشروط مكتوبة كما هي عند المصدر.</p>
     <div class="cpn-grid">
       <article class="cpn-card featured">
@@ -476,7 +481,7 @@ document.addEventListener("click",function(e){
   <section id="compare">
     <div class="cmp-explain">
       <div>
-        <h2>نفس العرض… أسعار مختلفة</h2>
+        <h2 class="sf-i18n" data-en="The same offer… different prices" data-fr="La même offre… des prix différents" data-es="La misma oferta… precios diferentes" data-ru="Одно предложение… разные цены">نفس العرض… أسعار مختلفة</h2>
         <p>نفس الغرفة أو المقعد يُباع بسعر مختلف عند كل مزوّد. سفرنا يقارن العرض نفسه عند المزوّدين في وقت واحد، يرتّب الأسعار من الأرخص إلى الأغلى داخل كل بطاقة، ويبرز لك الأرخص مع مقدار ما توفّره بالضبط.</p>
         <div class="dir-stats" style="margin:14px 0 2px">
           <div class="dir-stat"><b>232</b><span>دولة وإقليماً</span></div>
@@ -499,7 +504,7 @@ document.addEventListener("click",function(e){
 
   <section id="deals">
     <div class="sec-head">
-      <h2>صفقات اليوم — أسعار منخفضة بزاف</h2>
+      <h2 class="sf-i18n" data-en="Today's deals — very low prices" data-fr="Offres du jour — des prix très bas" data-es="Ofertas de hoy — precios muy bajos" data-ru="Сделки дня — очень низкие цены">صفقات اليوم — أسعار منخفضة بزاف</h2>
       <span class="countdown">⏳ تتجدّد صفقات اليوم خلال <b id="countdown">--:--:--</b></span>
     </div>
     <p class="sec-sub">عروض تحت المتوسط المعتاد — السعر المعروض هو الأرخص عند المزوّدين.</p>
@@ -507,20 +512,20 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="couponsSec">
-<div class="sec-head"><h2 class="sec-title">🎟️ كوبونات موثقة من المزودين</h2><p class="sec-sub">كل كود هنا مأخوذ من الصفحة الرسمية للمزود نفسه وتحققنا منه بتاريخ 30 نوفمبر 2026 — والكوبون المميز في الأعلى أعدنا التحقق منه في صفحته الرسمية بتاريخ 2 ديسمبر 2026 — لا ننشر أكواداً من مواقع تجميع ولا أكواداً منتهية. الشروط كما هي من المصدر، والخصم النهائي يُؤكَّد عند إدخال الكود في حجزك لدى المزود.</p></div>
+<div class="sec-head"><h2 class="sf-i18n sec-title" data-en="🎟️ Coupons verified with the providers" data-fr="🎟️ Coupons vérifiés chez les fournisseurs" data-es="🎟️ Cupones verificados con los proveedores" data-ru="🎟️ Купоны, проверенные у поставщиков">🎟️ كوبونات موثقة من المزودين</h2><p class="sec-sub">كل كود هنا مأخوذ من الصفحة الرسمية للمزود نفسه وتحققنا منه بتاريخ 30 نوفمبر 2026 — والكوبون المميز في الأعلى أعدنا التحقق منه في صفحته الرسمية بتاريخ 2 ديسمبر 2026 — لا ننشر أكواداً من مواقع تجميع ولا أكواداً منتهية. الشروط كما هي من المصدر، والخصم النهائي يُؤكَّد عند إدخال الكود في حجزك لدى المزود.</p></div>
 <div class="cpn-grid"><article class="cpn-card featured"><div class="cpn-top"><span class="cpn-prov">Hotels.com</span><span class="cpn-badge">⭐ كوبون مميز</span><span class="cpn-exp">⏳ الحجز حتى 31 ديسمبر 2026</span></div><div class="cpn-codes"><span class="cpn-code">VISA8</span></div><p class="cpn-ben">خصم 8% على حجوزات الفنادق المؤهلة (الغرفة الأولى في الحجز)</p><p class="cpn-cond">الدفع ببطاقة Visa عبر صفحة Visa الرسمية لدى Hotels.com؛ فنادق مشاركة مختارة فقط، ولا يسري على حجوزات الباقات (فندق + طيران). فترة الحجز حتى 31 ديسمبر 2026، والإقامة حتى 30 يونيو 2027.</p><a class="cpn-link" href="https://zh.hotels.com/visa" target="_blank" rel="noopener sponsored">الصفحة الرسمية للعرض ↗</a></article><article class="cpn-card"><div class="cpn-top"><span class="cpn-prov">Expedia</span><span class="cpn-exp">⏳ الاسترداد حتى 31 ديسمبر 2027</span></div><div class="cpn-codes"><span class="cpn-code">CONEBANKBEXLX8</span></div><p class="cpn-ben">خصم 8% على حجوزات الأنشطة المؤهلة المدفوعة مسبقاً</p><p class="cpn-cond">للمقيمين القانونيين في الولايات المتحدة بعمر 18+ فقط — حسب شروط Expedia الرسمية.</p><a class="cpn-link" href="https://www.expedia.com/lp/b/uscreditonebankpub820260908" target="_blank" rel="noopener sponsored">الصفحة الرسمية للعرض ↗</a></article><article class="cpn-card"><div class="cpn-top"><span class="cpn-prov">Expedia — فوكوكا</span><span class="cpn-exp">⏳ الحجز حتى 28 فبراير 2027</span></div><div class="cpn-codes"><span class="cpn-code">GoFukuoka1</span><span class="cpn-code">GoFukuoka2</span><span class="cpn-code">GoFukuoka3</span><span class="cpn-code">GoFukuoka4</span></div><p class="cpn-ben">خصم ¥3,000 للشخص في الليلة في فنادق مختارة بمحافظة فوكوكا (اليابان) — الكود حسب عدد البالغين 1–4</p><p class="cpn-cond">للزوار الدوليين فقط (لا يشمل المقيمين في اليابان) مع حد أدنى للإنفاق لكل كود.</p><a class="cpn-link" href="https://www.expedia.com/lp/b/ms-b-dmo-fukuoka-prefecture" target="_blank" rel="noopener sponsored">الصفحة الرسمية للعرض ↗</a></article><article class="cpn-card"><div class="cpn-top"><span class="cpn-prov">Hotels.com</span><span class="cpn-exp">⏳ الاسترداد حتى 4 فبراير 2027</span></div><div class="cpn-codes"><span class="cpn-code">BOCCHEERS</span></div><p class="cpn-ben">خصم 25% على حجوزات فنادق فقط لمدة 4–7 ليالٍ</p><p class="cpn-cond">شرط صارم: الدفع ببطاقة BOC Cheers Visa Infinite الصادرة في هونغ كونغ، لمقيمي هونغ كونغ 18+، أول 500 حجز شهرياً، لا يعمل في التطبيق.</p><a class="cpn-link" href="https://zh.hotels.com/en/lp/b/visa-boccheers?langid=15369&amp;mdpcid=HCOM-HK.DIRECT.0011t00000YHsWpAALBOC&amp;rffrid=MDP.HCOM.HK.0011t00000YHsWpAALBOC&amp;webview=1" target="_blank" rel="noopener sponsored">الصفحة الرسمية للعرض ↗</a></article><article class="cpn-card"><div class="cpn-top"><span class="cpn-prov">Travelpayouts — عروض الشركاء</span><span class="cpn-exp">⏳ حتى 31 ديسمبر 2026</span></div><p class="cpn-ben">خصومات حملة الشركاء: GetYourGuide حتى −40% على أنشطة مختارة (1–6 ديسمبر)، Hostelworld حتى −50% على نزل مختارة (الحجز حتى 7 ديسمبر)، Expedia حتى −50% على فنادق مختارة (الحجز حتى 28 ديسمبر)، AirHelp TravelPass ‏−9%، و12Go ‏−10% على خطوط اليابان</p><p class="cpn-cond">أكواد هذه العروض تُوزَّع داخل حسابات الشركاء ولا تُطبع هنا — تُفعَّل الخصومات عبر روابط سفرنا عند الشريك نفسه، والشروط الكاملة كما هي في الصفحة الرسمية للحملة. تحققنا منها بتاريخ 2 ديسمبر 2026.</p><a class="cpn-link" href="https://landings.travelpayouts.com/en/bf26/" target="_blank" rel="noopener sponsored">الصفحة الرسمية للعرض ↗</a></article></div>
 <p class="cpn-note">لماذا لا توجد أكواد لـ Booking.com وSkyscanner وKayak وAviasales وHotellook وMomondo؟ لأنها لا تنشر أكواداً صالحة على مواقعها الرسمية (خصومات تلقائية بلا كود، أو أكواد منتهية) — وعدنا: لا نعرض إلا ما تحققنا منه.</p>
 </section>
 
   <section id="destinations">
-    <div class="sec-head"><h2>وجهات رائجة حول العالم</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="Trending destinations worldwide" data-fr="Destinations tendances dans le monde" data-es="Destinos populares en el mundo" data-ru="Популярные направления мира">وجهات رائجة حول العالم</h2></div>
     <p class="sec-sub">اضغط على أي وجهة — وتجيك أرخص عروضها مباشرة.</p>
     <div class="dest-grid" id="destGrid"></div>
   </section>
 
 
 <section id="world">
-    <div class="sec-head"><h2>دليل دول العالم — كل دولة بمدنها وبلداتها</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="World guide — every country with its cities &amp; towns" data-fr="Guide des pays du monde — chaque pays avec ses villes" data-es="Guía de países del mundo — cada país con sus ciudades" data-ru="Путеводитель по странам мира — каждая страна с её городами">دليل دول العالم — كل دولة بمدنها وبلداتها</h2></div>
     <p class="sec-sub"><b>قارة ← دولة ← مدينة/بلدة</b> — اضغط على دولة لفتح مدنها، وعلى أي مدينة لفنادقها الموثقة أو بحثها الحي الخاص بها.</p>
     <nav class="crumbs" id="dirCrumbs" aria-label="مسار التنقل في الدليل"></nav>
     <div class="dir-stats" id="dirStats"></div>
@@ -535,7 +540,7 @@ document.addEventListener("click",function(e){
 
   <section id="results">
     <nav class="crumbs" id="resCrumbs" aria-label="مسار التنقل في النتائج"></nav>
-    <div class="sec-head"><h2 id="resultsTitle">أفضل العروض الآن</h2></div>
+    <div class="sec-head"><h2 id="resultsTitle" class="sf-i18n" data-en="Best offers right now" data-fr="Meilleures offres du moment" data-es="Mejores ofertas ahora" data-ru="Лучшие предложения сейчас">أفضل العروض الآن</h2></div>
     <p class="sec-sub" id="resultsSub"></p>
     <p class="sec-sub" id="flightStamp" style="display:none;font-size:12.5px;margin-top:2px">أسعار الطائرات محققة حياً عند المزودين — آخر تحقق: 1 ديسمبر 2026، لتواريخ 15–20 ديسمبر ومسافرين اثنين. الأسعار تتحرك، والسعر النهائي عند الشريك.</p>
     <p class="price-note">💡 الأسعار <b>«ابتداءً من»</b> إرشادية — أدنى سعر في السوق وقت آخر تحديث (<b>30 نوفمبر 2026</b>)، وليست نهائية. السعر الحي يُؤكَّد عند الحجز عند الشريك، وقد يتغيّر حسب التوفر.
@@ -563,7 +568,7 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="hotels">
-    <div class="sec-head"><h2>فندق الأسبوع</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="Hotel of the week" data-fr="Hôtel de la semaine" data-es="Hotel de la semana" data-ru="Отель недели">فندق الأسبوع</h2></div>
     <p class="sec-sub">أرخص سعر لهذا الفندق هذا الأسبوع — قارنّاه عند المزوّدين الستة.</p>
     <div class="hotel-feature">
       <img src="assets/hotel.webp" alt="مسبح لا متناهٍ على سطح منتجع فاخر في دبي يطل على نخلة جميرا وقت الغروب" loading="lazy" decoding="async" width="1400" height="788" />
@@ -586,7 +591,7 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="videos">
-    <div class="sec-head"><h2>شاهد قبل أن تحجز — فيديوهات سفرنا</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="Watch before you book — Safarna videos" data-fr="Regardez avant de réserver — vidéos Safarna" data-es="Mira antes de reservar — vídeos de Safarna" data-ru="Смотрите перед бронированием — видео Safarna">شاهد قبل أن تحجز — فيديوهات سفرنا</h2></div>
     <p class="sec-sub">فيديوهاتنا الخاصة من أماكن حقيقية — شوف المكان كما هو فعلاً، ثم قارن السعر واحجز الأرخص.</p>
     <div class="vid-grid">
       <div class="vid-card wide">
@@ -656,7 +661,7 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="initiative">
-    <div class="sec-head"><h2>مبادرة سفرنا — ثقة اليوم، ورحلة مجانية غداً</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="Safarna Initiative — trust today, a free trip tomorrow" data-fr="Initiative Safarna — la confiance aujourd'hui, un voyage gratuit demain" data-es="Iniciativa Safarna — confianza hoy, un viaje gratis mañana" data-ru="Инициатива Safarna — доверие сегодня, бесплатная поездка завтра">مبادرة سفرنا — ثقة اليوم، ورحلة مجانية غداً</h2></div>
     <p class="sec-sub">وعدنا بسيط: أسعار تُقارَن بشفافية اليوم، ورحلة مجانية من سفرنا لأحد مسافرينا غداً.</p>
     <div class="trust-in" style="padding-top:2px">
       <div class="trust-item">
@@ -691,53 +696,53 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="partners">
-    <div class="sec-head"><h2>شركاؤنا وخدماتنا</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="Our partners &amp; services" data-fr="Nos partenaires et services" data-es="Nuestros socios y servicios" data-ru="Наши партнёры и услуги">شركاؤنا وخدماتنا</h2></div>
     <p class="sec-sub">وكالات سفر وسياحة جزائرية حقيقية — تواصل مع الشريك مباشرة على رقم عمله العلني، واطلب خدماتنا الإضافية: كل طلب يراجعه فريق سفرنا ويؤكّده معك بالهاتف قبل أي التزام. ما كان حتى دفع إلكتروني في هذه الخدمات حتى دروك.</p>
     <div class="svc-grid">
       <div class="svc-card">
-        <h3>🚗 حجز سيارة بسائق</h3>
+        <h3 class="sf-i18n" data-en="🚗 Car booking with driver" data-fr="🚗 Voiture avec chauffeur" data-es="🚗 Coche con conductor" data-ru="🚗 Автомобиль с водителем">🚗 حجز سيارة بسائق</h3>
         <p>داخل المدينة، نقل من المطار وإليه، سائق بالساعة، رحلات بين المدن، ورحلات صحراء 4×4. خدمة بالطلب: ابعث وجهتك وتاريخك، والفريق يؤكّد التوفر والسعر بالهاتف.</p>
         <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
         <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:safarnaourjourney@gmail.com">safarnaourjourney@gmail.com</a></span>
       </div>
       <div class="svc-card">
-        <h3>📱 تعبئة رصيد الهاتف</h3>
+        <h3 class="sf-i18n" data-en="📱 Mobile credit top-up" data-fr="📱 Recharge de crédit mobile" data-es="📱 Recarga de saldo móvil" data-ru="📱 Пополнение мобильного">📱 تعبئة رصيد الهاتف</h3>
         <p>موبيليس، جيزي، أوريدو. خدمة بالطلب حالياً — ماشي تعبئة آلية فورية: ابعث الرقم والمبلغ بالدينار، والفريق يؤكّد طلبك ويعالجه معك خطوة بخطوة.</p>
         <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
         <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:safarnaourjourney@gmail.com">safarnaourjourney@gmail.com</a></span>
       </div>
       <div class="svc-card">
-        <h3>🎮 شحن الألعاب</h3>
+        <h3 class="sf-i18n" data-en="🎮 Game top-ups" data-fr="🎮 Recharges de jeux" data-es="🎮 Recargas de juegos" data-ru="🎮 Пополнение игр">🎮 شحن الألعاب</h3>
         <p>PUBG Mobile، Free Fire، Mobile Legends، Call of Duty Mobile وألعاب أخرى. خدمة بالطلب حالياً — ماشي شحن آلي فوري: ابعث اسم اللعبة ومعرّف اللاعب (ID) والحزمة اللي تحبها، والفريق يؤكّد طلبك معك بالهاتف قبل التنفيذ — والسعر يأكّد عند الاتصال.</p>
         <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
         <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:safarnaourjourney@gmail.com">safarnaourjourney@gmail.com</a></span>
       </div>
       <div class="svc-card">
-        <h3>🎁 بطاقات Google Play</h3>
+        <h3 class="sf-i18n" data-en="🎁 Google Play cards" data-fr="🎁 Cartes Google Play" data-es="🎁 Tarjetas de Google Play" data-ru="🎁 Карты Google Play">🎁 بطاقات Google Play</h3>
         <p>بطاقات هدايا Google Play بفئات $5 و$10 و$25 وفئات أخرى. خدمة بالطلب حالياً — ماشي بيع آلي فوري: ابعث الفئة اللي تحبها وعدد البطاقات، والفريق يؤكّد التوفر وطلبك معك بالهاتف قبل التنفيذ — والسعر يأكّد عند الاتصال.</p>
         <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
         <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:safarnaourjourney@gmail.com">safarnaourjourney@gmail.com</a></span>
       </div>
       <div class="svc-card">
-        <h3>🎟️ تذاكر الفعاليات</h3>
+        <h3 class="sf-i18n" data-en="🎟️ Event tickets" data-fr="🎟️ Billets d'événements" data-es="🎟️ Entradas para eventos" data-ru="🎟️ Билеты на мероприятия">🎟️ تذاكر الفعاليات</h3>
         <p>حفلات، مباريات، مسرح ومؤتمرات. ابعث اسم الفعالية والمدينة والتاريخ وعدد التذاكر، والفريق يؤكّد التوفر والسعر بالهاتف قبل الحجز.</p>
         <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
         <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:safarnaourjourney@gmail.com">safarnaourjourney@gmail.com</a></span>
       </div>
       <div class="svc-card">
-        <h3>📦 توصيل الطرود</h3>
+        <h3 class="sf-i18n" data-en="📦 Parcel delivery" data-fr="📦 Livraison de colis" data-es="📦 Envío de paquetes" data-ru="📦 Доставка посылок">📦 توصيل الطرود</h3>
         <p>إرسال طرود بين الولايات. ابعث مدينة الانطلاق ومدينة الوصول ووصف الطرد ووزنه التقريبي، والفريق يؤكّد الإمكانية والسعر بالهاتف.</p>
         <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
         <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:safarnaourjourney@gmail.com">safarnaourjourney@gmail.com</a></span>
       </div>
       <div class="svc-card">
-        <h3>🏢 حلول الأساطيل للشركات</h3>
+        <h3 class="sf-i18n" data-en="🏢 Fleet solutions for companies" data-fr="🏢 Solutions de flotte pour entreprises" data-es="🏢 Soluciones de flota para empresas" data-ru="🏢 Решения по автопарку для компаний">🏢 حلول الأساطيل للشركات</h3>
         <p>سيارات و4×4 بسائقين أو بدونهم لمشاريع الشركات، خاصة في الجنوب والصحراء. ابعث عدد المركبات ونوعها ومنطقة العمل والمدة، والفريق يتواصل معك بدراسة طلبك.</p>
         <button type="button" class="svc-cta" data-open-chat>اطلب عبر محادثة الموقع</button>
         <span class="svc-alt">أو راسلنا على <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">X: @EgyptAhme</a> أو <a href="mailto:safarnaourjourney@gmail.com">safarnaourjourney@gmail.com</a></span>
       </div>
     </div>
-    <h3 class="partners-h">مزودو شحن الألعاب وبطاقات Google Play</h3>
+    <h3 class="sf-i18n partners-h" data-en="Game top-up &amp; Google Play card providers" data-fr="Fournisseurs de recharges de jeux et cartes Google Play" data-es="Proveedores de recargas de juegos y tarjetas Google Play" data-ru="Поставщики пополнения игр и карт Google Play">مزودو شحن الألعاب وبطاقات Google Play</h3>
     <p class="sec-sub">مزودون جزائريون — الروابط تودّيك مباشرة لصفحة المزود نفسه، والشراء والدفع يتمّان عنده.</p>
     <div class="svc-grid">
       <div class="svc-card">
@@ -792,7 +797,7 @@ document.addEventListener("click",function(e){
       </div>
     </div>
     <p class="sec-sub partners-note">تنبيه: بطاقات Google Play مربوطة بمنطقة الحساب — تأكّد من منطقة حسابك قبل ما تشري عند المزود.</p>
-    <h3 class="partners-h">دليل الشركاء — وكالات موثّقة في كل الجزائر</h3>
+    <h3 class="sf-i18n partners-h" data-en="Partners directory — verified agencies across Algeria" data-fr="Annuaire des partenaires — agences vérifiées dans toute l'Algérie" data-es="Directorio de socios — agencias verificadas en toda Argelia" data-ru="Каталог партнёров — проверенные агентства по всему Алжиру">دليل الشركاء — وكالات موثّقة في كل الجزائر</h3>
     <div class="partners-tools">
       <input id="partnerSearch" type="search" placeholder="ابحث باسم الوكالة أو الخدمة…" autocomplete="off" aria-label="بحث في دليل الشركاء" />
       <select id="partnerCity" aria-label="تصفية حسب المدينة"><option value="">كل المدن</option></select>
@@ -974,16 +979,8 @@ document.addEventListener("click",function(e){
 (function(){
   var L = (navigator.language || "ar").slice(0,2).toLowerCase();
   if(["ar","en","fr","es","ru"].indexOf(L) < 0) L = "en";
-  if(L !== "ar"){
-    document.querySelectorAll("#discover-algeria .dz-i18n").forEach(function(el){
-      var t = el.getAttribute("data-" + L); if(t) el.textContent = t;
-    });
-    var pl = document.querySelector("#discover-algeria .dz-partners-line");
-    if(pl){ var h = pl.getAttribute("data-" + L); if(h) pl.innerHTML = h; }
-    document.querySelectorAll("#discover-algeria input[data-ph-en]").forEach(function(el){
-      var p = el.getAttribute("data-ph-" + L); if(p) el.setAttribute("placeholder", p);
-    });
-  }
+  /* Static texts of this section are translated by the site language switcher
+     (window.__sfApplyLang); L here is only the fallback for the message below. */
   var MSG = {
     ar:{t:"طلب زيارة إلى الجزائر — سفرنا", name:"الاسم", country:"البلد", dates:"التواريخ", group:"عدد المسافرين", interest:"الاهتمامات", contact:"الاتصال"},
     en:{t:"Algeria trip request — Safarna", name:"Name", country:"Country", dates:"Dates", group:"Travellers", interest:"Interests", contact:"Contact"},
@@ -996,6 +993,7 @@ document.addEventListener("click",function(e){
   if(!form) return;
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
+    M = MSG[window.__sfLang || L] || MSG.en;
     var name = document.getElementById("visName").value.trim();
     var contact = document.getElementById("visContact").value.trim();
     if(!name){ document.getElementById("visName").focus(); return; }
@@ -1024,7 +1022,7 @@ document.addEventListener("click",function(e){
 </script>
 
   <section id="companies">
-    <div class="sec-head"><h2>للشركات — أسطول وخدمات أرضية في الصحراء</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="For companies — fleet &amp; ground services in the Sahara" data-fr="Pour les entreprises — flotte et services au sol dans le Sahara" data-es="Para empresas — flota y servicios terrestres en el Sáhara" data-ru="Для компаний — автопарк и наземные услуги в Сахаре">للشركات — أسطول وخدمات أرضية في الصحراء</h2></div>
     <p class="sec-sub">صفحة خاصة بالشركات البترولية والأجنبية العاملة في الجنوب الجزائري: كراء 4×4 بالشهر أو بالسنة مع سائقينا، بعقود مكتوبة وشروط واضحة منشورة كاملة — والأسعار عند الطلب.</p>
     <div class="svc-grid">
       <div class="svc-card" style="grid-column:1/-1">
@@ -1037,7 +1035,7 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="tips">
-    <div class="sec-head"><h2>كيفاش تسافر أرخص؟</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="How do you travel cheaper?" data-fr="Comment voyager moins cher ?" data-es="¿Cómo viajar más barato?" data-ru="Как путешествовать дешевле?">كيفاش تسافر أرخص؟</h2></div>
     <p class="sec-sub">حيل يستعملها المسافرون الأذكياء — والموقع يطبّقها لك تلقائياً.</p>
     <div class="tips">
       <div class="tip"><div class="num">1</div><h3>خلّي تواريخك مرنة</h3><p>فرق يوم أو يومين يقدر ينقّص السعر حتى 25%. فعّل «تواريخ مرنة» وشوف شريط أرخص الأيام فوق النتائج.</p></div>
@@ -1047,7 +1045,7 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="faq">
-    <div class="sec-head"><h2>أسئلة شائعة</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="Frequently asked questions" data-fr="Questions fréquentes" data-es="Preguntas frecuentes" data-ru="Частые вопросы">أسئلة شائعة</h2></div>
     <p class="sec-sub">أجوبة سريعة قبل ما تبدأ رحلتك.</p>
     <details><summary>هل لازم نسجل حساب باش نبحث؟</summary><p>لا. البحث والمقارنة مفتوحين مباشرة بلا تسجيل وبلا إيميل — اختر وجهتك وقارن الأسعار فقط.</p></details>
     <details><summary>كيفاش يخدم وعد أفضل سعر؟</summary><p>نقارن كل عرض عند مزوّدي نوعه (5 للطائرات و6 للفنادق) ونبرز الأرخص. الأسعار المعروضة من آخر لقطة مقارنة وتتغير حسب التوفر، والسعر النهائي يُؤكَّد عند المزوّد قبل الدفع. إذا لقيت نفس العرض بنفس الشروط أرخص خلال 24 ساعة من حجزك، ابعت لقطة شاشة للدعم ونعوّضك الفرق كرصيد سفر بعد التحقق.</p></details>
@@ -1057,7 +1055,7 @@ document.addEventListener("click",function(e){
   </section>
 
   <section id="about">
-    <div class="sec-head"><h2>من نحن</h2></div>
+    <div class="sec-head"><h2 class="sf-i18n" data-en="About us" data-fr="À propos" data-es="Sobre nosotros" data-ru="О нас">من نحن</h2></div>
     <p class="sec-sub">تعرّف على منصّة سفرنا — شكون حنا، وهدفنا، وخدماتنا كاملة.</p>
     <div class="about-body">
       <p>«سفرنا» (Safarna — Our Journey) منصّة عالمية لمقارنة أسعار الطائرات والفنادق: نجمع نفس العرض عند كل المزوّدين في وقت واحد، ونبرز لك الأرخص مع مقدار التوفير بالضبط.</p>
@@ -1078,38 +1076,38 @@ document.addEventListener("click",function(e){
   <div class="wrap">
     <div class="cols">
       <div>
-        <b>سفرنا — موقع بحث السفر</b>
+        <b class="sf-i18n" data-en="Safarna — travel search site" data-fr="Safarna — site de recherche de voyages" data-es="Safarna — buscador de viajes" data-ru="Safarna — сайт поиска путешествий">سفرنا — موقع بحث السفر</b>
         بحث ومقارنة للفنادق والطائرات والرحلات المنظمة في العالم كامل — نصطاد أكبر فروق الأسعار بين المزوّدين ونوريولك بالضبط شحال توفّر.
       </div>
       <div>
-        <b>أقسام سريعة</b>
-        <a href="#deals">صفقات اليوم</a>
-        <a href="#destinations">الوجهات الرائجة</a>
-        <a href="#world">دليل دول العالم</a>
-        <a href="#videos">فيديوهات سفرنا</a>
-        <a href="#results">أفضل العروض</a>
-        <a href="#guarantee">وعد أفضل سعر</a>
-        <a href="#initiative">مبادرة سفرنا</a>
-        <a href="#partners">شركاؤنا وخدماتنا</a>
-        <a href="fleet.html">للشركات — الأسطول والخدمات الأرضية</a>
+        <b class="sf-i18n" data-en="Quick sections" data-fr="Sections rapides" data-es="Secciones rápidas" data-ru="Быстрые разделы">أقسام سريعة</b>
+        <a href="#deals" class="sf-i18n" data-en="Today's deals" data-fr="Offres du jour" data-es="Ofertas de hoy" data-ru="Сделки дня">صفقات اليوم</a>
+        <a href="#destinations" class="sf-i18n" data-en="Trending destinations" data-fr="Destinations tendances" data-es="Destinos populares" data-ru="Популярные направления">الوجهات الرائجة</a>
+        <a href="#world" class="sf-i18n" data-en="World countries guide" data-fr="Guide des pays du monde" data-es="Guía de países del mundo" data-ru="Путеводитель по странам мира">دليل دول العالم</a>
+        <a href="#videos" class="sf-i18n" data-en="Safarna videos" data-fr="Vidéos Safarna" data-es="Vídeos de Safarna" data-ru="Видео Safarna">فيديوهات سفرنا</a>
+        <a href="#results" class="sf-i18n" data-en="Best offers" data-fr="Meilleures offres" data-es="Mejores ofertas" data-ru="Лучшие предложения">أفضل العروض</a>
+        <a href="#guarantee" class="sf-i18n" data-en="Best-price promise" data-fr="Promesse du meilleur prix" data-es="Promesa del mejor precio" data-ru="Гарантия лучшей цены">وعد أفضل سعر</a>
+        <a href="#initiative" class="sf-i18n" data-en="Safarna Initiative" data-fr="Initiative Safarna" data-es="Iniciativa Safarna" data-ru="Инициатива Safarna">مبادرة سفرنا</a>
+        <a href="#partners" class="sf-i18n" data-en="Our partners &amp; services" data-fr="Nos partenaires et services" data-es="Nuestros socios y servicios" data-ru="Наши партнёры и услуги">شركاؤنا وخدماتنا</a>
+        <a href="fleet.html" class="sf-i18n" data-en="For companies — fleet &amp; ground services" data-fr="Entreprises — flotte et services au sol" data-es="Empresas — flota y servicios terrestres" data-ru="Для компаний — автопарк и наземные услуги">للشركات — الأسطول والخدمات الأرضية</a>
       </div>
       <div>
-        <b>وجهات مطلوبة</b>
-        <a href="#destinations">إسطنبول</a>
-        <a href="#destinations">دبي</a>
-        <a href="#destinations">باريس</a>
-        <a href="#destinations">لندن</a>
+        <b class="sf-i18n" data-en="Popular destinations" data-fr="Destinations demandées" data-es="Destinos solicitados" data-ru="Востребованные направления">وجهات مطلوبة</b>
+        <a href="#destinations" class="sf-i18n" data-en="Istanbul" data-fr="Istanbul" data-es="Estambul" data-ru="Стамбул">إسطنبول</a>
+        <a href="#destinations" class="sf-i18n" data-en="Dubai" data-fr="Dubaï" data-es="Dubái" data-ru="Дубай">دبي</a>
+        <a href="#destinations" class="sf-i18n" data-en="Paris" data-fr="Paris" data-es="París" data-ru="Париж">باريس</a>
+        <a href="#destinations" class="sf-i18n" data-en="London" data-fr="Londres" data-es="Londres" data-ru="Лондон">لندن</a>
       </div>
       <div class="co-block">
         <div class="co-head">
           <img class="co-logo" src="assets/logo-safarna.png" alt="سفرنا — SAFARNA" width="40" height="40">
           <b>سفرنا | Our Journey — SAFARNA</b>
         </div>
-        عندك مشكل في حجز أو سؤال على عرض؟ راسلنا على حسابنا الرسمي في X (تويتر) ونعاونوك:
-        <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener">@EgyptAhme — سفرنا على X</a>
+        <span class="sf-i18n" data-en="Having a booking problem or a question about an offer? Message our official X (Twitter) account and we will help:" data-fr="Un problème de réservation ou une question sur une offre ? Écrivez à notre compte X (Twitter) officiel et nous vous aiderons :" data-es="¿Un problema con una reserva o una pregunta sobre una oferta? Escríbenos a nuestra cuenta oficial de X (Twitter) y te ayudamos:" data-ru="Проблема с бронированием или вопрос по предложению? Напишите в наш официальный аккаунт X (Twitter) — мы поможем:">عندك مشكل في حجز أو سؤال على عرض؟ راسلنا على حسابنا الرسمي في X (تويتر) ونعاونوك:</span>
+        <a href="https://x.com/EgyptAhme" target="_blank" rel="noopener" class="sf-i18n" data-en="@EgyptAhme — Safarna on X" data-fr="@EgyptAhme — Safarna sur X" data-es="@EgyptAhme — Safarna en X" data-ru="@EgyptAhme — Safarna в X">@EgyptAhme — سفرنا على X</a>
         <a href="mailto:safarnaourjourney@gmail.com" dir="ltr">safarnaourjourney@gmail.com</a>
         <a href="tel:+213552429582" dir="ltr">+213 552 42 95 82</a>
-        <a href="https://wa.me/213552429582" target="_blank" rel="noopener">واتساب: <span dir="ltr">+213 552 42 95 82</span></a>
+        <a href="https://wa.me/213552429582" target="_blank" rel="noopener"><span class="sf-i18n" data-en="WhatsApp: " data-fr="WhatsApp : " data-es="WhatsApp: " data-ru="WhatsApp: ">واتساب: </span><span dir="ltr">+213 552 42 95 82</span></a>
       </div>
     </div>
     <p class="fine" style="margin-bottom:0">الأسعار إرشادية وابتدائية — هي أدنى سعر في مقارنة المزوّدين وقت إعداد العروض، وتتغير حسب التوفر وتاريخ الحجز. أسماء المزوّدين مذكورة لأغراض المقارنة. آخر تحديث للعروض: 30 نوفمبر 2026.</p>
@@ -1119,7 +1117,7 @@ document.addEventListener("click",function(e){
 
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
-    <h3 id="modalTitle">خلاصة العرض</h3>
+    <h3 id="modalTitle" class="sf-i18n" data-en="Offer summary" data-fr="Résumé de l'offre" data-es="Resumen de la oferta" data-ru="Сводка предложения">خلاصة العرض</h3>
     <div class="sub" id="modalSub"></div>
     <div id="modalRows"></div>
     <div class="sr" aria-hidden="true"></div>
@@ -1190,6 +1188,61 @@ document.addEventListener("click",function(e){
   fetch(base+'visits-total',{keepalive:true}).catch(function(){});
   fetch(base+'visits-'+day,{keepalive:true}).catch(function(){});
 }catch(e){}})();
+</script>
+<script>
+/* Safarna homepage language switcher — same mechanism as fleet.html:
+   pill buttons in the header, choice kept in localStorage, dir follows language.
+   Static strings carry their translations in data-en/data-fr/data-es/data-ru
+   (Arabic is the page's default text); the partners line carries HTML. */
+(function(){
+  var LANGS = ["ar","fr","en","es","ru"];
+  var KEY = "sf-lang";
+  function prep(el){
+    if(el.__sfAr === undefined){
+      el.__sfAr = el.textContent;
+      el.__sfArHtml = el.innerHTML;
+      var ph = el.getAttribute("placeholder");
+      if(ph !== null) el.__sfArPh = ph;
+    }
+  }
+  function applyLang(l){
+    if(LANGS.indexOf(l) < 0) l = "ar";
+    window.__sfLang = l;
+    document.documentElement.lang = l;
+    document.documentElement.dir = (l === "ar") ? "rtl" : "ltr";
+    document.querySelectorAll("[data-en]").forEach(function(el){
+      prep(el);
+      if(el.classList.contains("dz-partners-line")){
+        if(l === "ar"){ el.innerHTML = el.__sfArHtml; }
+        else { var h = el.getAttribute("data-" + l); if(h) el.innerHTML = h; }
+        return;
+      }
+      if(l === "ar"){
+        var a = el.getAttribute("data-ar");
+        el.textContent = (a !== null) ? a : el.__sfAr;
+      } else {
+        var t = el.getAttribute("data-" + l);
+        if(t !== null) el.textContent = t;
+      }
+    });
+    document.querySelectorAll("[data-ph-en]").forEach(function(el){
+      prep(el);
+      if(l === "ar"){ if(el.__sfArPh !== undefined) el.setAttribute("placeholder", el.__sfArPh); }
+      else { var p = el.getAttribute("data-ph-" + l); if(p !== null) el.setAttribute("placeholder", p); }
+    });
+    document.querySelectorAll(".lang-bar button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang") === l ? "true" : "false");
+    });
+    try{ localStorage.setItem(KEY, l); }catch(e){}
+  }
+  window.__sfApplyLang = applyLang;
+  document.querySelectorAll(".lang-bar button").forEach(function(b){
+    b.addEventListener("click", function(){ applyLang(b.getAttribute("data-lang")); });
+  });
+  var saved = "ar";
+  try{ saved = localStorage.getItem(KEY) || "ar"; }catch(e){}
+  applyLang(saved);
+})();
 </script>
 </body>
 </html>
