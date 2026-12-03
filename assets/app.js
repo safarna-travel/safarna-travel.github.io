@@ -26,6 +26,10 @@
 
   /* ---------- providers & comparison ---------- */
   var AFF_PARAMS = "marker=814207&trs=608920";
+  /* وسم SubID حسب الموضع (Travelpayouts): نفس AFF_PARAMS كما هي + معامل sub_id واحد —
+     الوجهة والماركر وtrs لا يتغيّرون أبداً في أي رابط، يُضاف الوسم فقط لقياس كل موضع */
+  function affP(sub){ return AFF_PARAMS + (sub ? "&sub_id=" + sub : ""); }
+  function ctxSub(ctx, sub){ var o = {}; for(var k in ctx) o[k] = ctx[k]; o.sub = sub; return o; }
   
   var AGENT_ALIASES = {}; /* تُملأ من ALIASES نفسها داخل runSearch — مصدر واحد للحقيقة */
   /* ---------- live partner deep links (Travelpayouts: marker 814207 / trs 608920) ---------- */
@@ -107,17 +111,17 @@
     var p = placeOf(city);
     return p ? (p.ownIata || "") : "";
   }
-  function aviaURL(fromCity, toCity){
+  function aviaURL(fromCity, toCity, sub){
     var f = cityIata(fromCity), t = cityIata(toCity);
     if(!f || !t) return null; /* لا رمز مطار موثق لهذه المدينة: لا رابط طيران مخترع — بطاقة البحث الحي للفنادق تبقى */
     var seg = f + dmOf($("dateGo").value) + t;
     if(tripType !== "oneway" && $("dateBack").value) seg += dmOf($("dateBack").value);
-    return "https://www.aviasales.com/search/" + seg + travelersN() + "?" + AFF_PARAMS;
+    return "https://www.aviasales.com/search/" + seg + travelersN() + "?" + affP(sub);
   }
-  function hotelURL(city){
+  function hotelURL(city, sub){
     var pl = placeOf(city);
     var d = CITY_EN[cleanCity(city)] || (pl ? pl.en : "") || cleanCity(city) || "Paris";
-    return "https://search.hotellook.com/?destination=" + encodeURIComponent(d) + "&checkIn=" + $("dateGo").value + "&checkOut=" + $("dateBack").value + "&adults=" + travelersN() + "&" + AFF_PARAMS;
+    return "https://search.hotellook.com/?destination=" + encodeURIComponent(d) + "&checkIn=" + $("dateGo").value + "&checkOut=" + $("dateBack").value + "&adults=" + travelersN() + "&" + affP(sub);
   }
   var PROVIDERS_BY_KIND = {
     flight: [
@@ -169,6 +173,58 @@
 
   
 
+  /* ---------- WhatsApp price alerts: زر «نبّهني بالسعر» ----------
+     زر صغير على بطاقات العروض وفي منطقة اكتشف الجزائر: يفتح واتساب الشركة
+     برسالة جاهزة بلغة الزائر الحالية (لغة مبدّل اللغات) وباسم الخط/الفندق من
+     البطاقة نفسها — بلا أي سعر يُكتب يدوياً وبلا نموذج أو جمع إيميلات. */
+  var WA_ALERT_NUM = "213552429582";
+  var ALERT_LBL = { ar:"🔔 نبّهني بالسعر", en:"🔔 Price alert", fr:"🔔 Alerte prix", es:"🔔 Alerta de precio", ru:"🔔 Уведомить о цене" };
+  var ALERT_MSG = {
+    ar: function(l){ return "تنبيه أسعار سفرنا: نبّهوني بعروض " + l + " عند تغيّر الأسعار"; },
+    en: function(l){ return "Safarna price alert: please notify me about " + l + " deals when prices change"; },
+    fr: function(l){ return "Alerte prix Safarna : merci de me prévenir des offres " + l + " quand les prix changent"; },
+    es: function(l){ return "Alerta de precios de Safarna: avísenme de las ofertas de " + l + " cuando cambien los precios"; },
+    ru: function(l){ return "Ценовое оповещение Safarna: сообщите мне о предложениях (" + l + ") при изменении цен"; }
+  };
+  var ALERT_DA = { ar:"رحلات الجزائر والصحراء", en:"Algeria & Sahara trips", fr:"les voyages en Algérie et au Sahara", es:"los viajes a Argelia y el Sáhara", ru:"туры по Алжиру и Сахаре" };
+  function curLang(){
+    var l = window.__sfLang || null;
+    if(!l){ try{ l = localStorage.getItem("sf-lang"); }catch(e){} }
+    return ALERT_MSG[l] ? l : "ar";
+  }
+  function escAttr(s){ return String(s == null ? "" : s).replace(/"/g, ""); }
+  function alertBtnHTML(labelAr, labelEn){
+    return '<span class="wa-alert" role="button" tabindex="0" data-alert="1" data-alert-ar="' + escAttr(labelAr) + '" data-alert-en="' + escAttr(labelEn) + '"' +
+      ' data-en="' + ALERT_LBL.en + '" data-fr="' + ALERT_LBL.fr + '" data-es="' + ALERT_LBL.es + '" data-ru="' + ALERT_LBL.ru + '">' + ALERT_LBL.ar + '</span>';
+  }
+  function dealAlertHTML(e){
+    var ar, en;
+    if(e.kind === "flight"){ ar = e.ctx.fromCity + " → " + e.ctx.toCity; en = (CITY_EN[e.ctx.fromCity] || e.ctx.fromCity) + " → " + (CITY_EN[e.ctx.toCity] || e.ctx.toCity); }
+    else if(e.kind === "hotel"){ ar = e.title + " — " + e.ctx.hotelCity; en = e.title + " — " + (CITY_EN[e.ctx.hotelCity] || e.ctx.hotelCity); }
+    else { ar = e.title; en = "trip to " + (CITY_EN[e.ctx.toCity] || e.ctx.toCity); }
+    return alertBtnHTML(ar, en);
+  }
+  function openAlert(b){
+    var l = curLang();
+    var label = (b.getAttribute("data-alert-kind") === "da") ? (ALERT_DA[l] || ALERT_DA.en)
+      : ((l === "ar") ? b.getAttribute("data-alert-ar") : (b.getAttribute("data-alert-en") || b.getAttribute("data-alert-ar")));
+    var msg = (ALERT_MSG[l] || ALERT_MSG.en)(label || "");
+    window.open("https://wa.me/" + WA_ALERT_NUM + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-alert]") : null;
+    if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    openAlert(b);
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var b = e.target && e.target.closest ? e.target.closest("[data-alert]") : null;
+    if(!b || b.tagName === "A") return;
+    e.preventDefault();
+    openAlert(b);
+  });
+
   /* ---------- deals ---------- */
   function renderDeals(){
     var picks = [
@@ -176,9 +232,9 @@
     ];
     $("dealsGrid").innerHTML = picks.map(function(pk){
       var item, title, who, img, base, ctx;
-      if(pk.kind==="flight"){ item = FLIGHTS[pk.idx]; base = item.price; title = item.from + " ← " + item.to; who = item.airline + " • " + item.stops; img = item.img; ctx = {fromCity:item.from, toCity:item.to}; }
-      else if(pk.kind==="hotel"){ item = HOTELS[pk.idx]; base = item.price; title = item.name; who = item.city + " • لليلة الواحدة"; img = item.img; ctx = {hotelCity:item.city, hotelName:item.name}; }
-      else { item = TRIPS[pk.idx]; base = item.price; title = item.name; who = "باقة كاملة • " + item.days + " أيام"; img = item.img; ctx = {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: item.city}; }
+      if(pk.kind==="flight"){ item = FLIGHTS[pk.idx]; base = item.price; title = item.from + " ← " + item.to; who = item.airline + " • " + item.stops; img = item.img; ctx = {fromCity:item.from, toCity:item.to, sub:"sf_home_deals"}; }
+      else if(pk.kind==="hotel"){ item = HOTELS[pk.idx]; base = item.price; title = item.name; who = item.city + " • لليلة الواحدة"; img = item.img; ctx = {hotelCity:item.city, hotelName:item.name, sub:"sf_home_deals"}; }
+      else { item = TRIPS[pk.idx]; base = item.price; title = item.name; who = "باقة كاملة • " + item.days + " أيام"; img = item.img; ctx = {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: item.city, sub:"sf_home_deals"}; }
       var ovr = pk.kind==="flight" ? item.prov : null;
       var ch = cheapest(base, seedFor(pk.kind, pk.idx), pk.kind, ovr), pr = priciest(base, seedFor(pk.kind, pk.idx), pk.kind, ovr);
       var off = Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100);
@@ -186,7 +242,8 @@
         '<span class="deal-img"><img src="'+img+'" alt="'+title+'" loading="lazy" decoding="async" /><span class="off-badge">−'+off+'% عند أرخص مزوّد</span></span>' +
         '<span class="deal-body"><span class="route-name">'+title+'</span><span class="who">'+who+'</span>' +
         '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">ابتداءً من</span> '+fmt(ch.price)+'</span><span class="old">'+fmt(pr.price)+'</span>' +
-        '<span class="via">الأرخص عند '+ch.name+' — وفّرت '+fmtDiff(pr.price, ch.price)+' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span></span></a>';
+        '<span class="via">الأرخص عند '+ch.name+' — وفّرت '+fmtDiff(pr.price, ch.price)+' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span>' +
+        dealAlertHTML({kind:pk.kind, title:title, ctx:ctx}) + '</span></a>';
     }).join("");
   }
 
@@ -268,11 +325,12 @@
     $("bfEmpty").style.display = list.length ? "none" : "block";
     grid.innerHTML = list.map(function(e){
       var off = Math.round((1 - fmtN(e.priceDzd) / fmtN(e.oldDzd)) * 100);
-      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, e.ctx) + '" target="_blank" rel="sponsored noopener" aria-label="عرض بميزانيتك: ' + e.title + '">' +
+      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, ctxSub(e.ctx, "sf_budget")) + '" target="_blank" rel="sponsored noopener" aria-label="عرض بميزانيتك: ' + e.title + '">' +
         '<span class="deal-img"><img src="' + e.img + '" alt="' + e.title + '" loading="lazy" decoding="async" /><span class="off-badge">−' + off + '% عند أرخص مزوّد</span></span>' +
         '<span class="deal-body"><span class="route-name">' + e.title + '</span><span class="who">' + e.who + '</span>' +
         '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">ابتداءً من</span> ' + fmt(e.priceDzd) + '</span><span class="old">' + fmt(e.oldDzd) + '</span>' +
-        '<span class="via">الأرخص عند ' + e.prov + ' — وفّرت ' + fmtDiff(e.oldDzd, e.priceDzd) + ' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span></span></a>';
+        '<span class="via">الأرخص عند ' + e.prov + ' — وفّرت ' + fmtDiff(e.oldDzd, e.priceDzd) + ' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span>' +
+        dealAlertHTML(e) + '</span></a>';
     }).join("");
   }
   (function initBudget(){
@@ -320,11 +378,12 @@
     var list = bfPool().sort(byPrice).slice(0, 10);
     grid.innerHTML = list.slice(0, 10).map(function(e, i){
       var off = Math.round((1 - fmtN(e.priceDzd) / fmtN(e.oldDzd)) * 100);
-      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, e.ctx) + '" target="_blank" rel="sponsored noopener" aria-label="المرتبة ' + (i + 1) + ' من أرخص 10 وجهات: ' + e.title + '">' +
+      return '<a class="deal-card" href="' + provURL(e.prov, e.kind, ctxSub(e.ctx, "sf_top10")) + '" target="_blank" rel="sponsored noopener" aria-label="المرتبة ' + (i + 1) + ' من أرخص 10 وجهات: ' + e.title + '">' +
         '<span class="deal-img"><img src="' + e.img + '" alt="' + e.title + '" loading="lazy" decoding="async" /><span class="off-badge">−' + off + '% عند أرخص مزوّد</span><span class="rank-badge" aria-hidden="true">#' + (i + 1) + '</span></span>' +
         '<span class="deal-body"><span class="route-name">' + e.title + '</span><span class="who">' + e.who + '</span>' +
         '<span class="prices"><span class="new"><span class="from-lbl" style="display:inline">ابتداءً من</span> ' + fmt(e.priceDzd) + '</span><span class="old">' + fmt(e.oldDzd) + '</span>' +
-        '<span class="via">الأرخص عند ' + e.prov + ' — وفّرت ' + fmtDiff(e.oldDzd, e.priceDzd) + ' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span></span></a>';
+        '<span class="via">الأرخص عند ' + e.prov + ' — وفّرت ' + fmtDiff(e.oldDzd, e.priceDzd) + ' بالمقارنة · اضغط للحجز المباشر عند المزوّد ↗</span></span>' +
+        dealAlertHTML(e) + '</span></a>';
     }).join("");
   }
 
@@ -390,26 +449,27 @@
   /* رابط بحث حقيقي عند كل مزوّد باسمه — لنفس الفندق/الرحلة والتواريخ، وكلها تحمل وسم الشراكة */
   function provURL(name, kind, ctx){
     ctx = ctx || {};
+    var AP = affP(ctx.sub);
     var ci = $("dateGo").value, co = $("dateBack").value, g = travelersN();
     if(kind === "hotel"){
       var destEn = ctx.hotelCity ? (CITY_EN[cleanCity(ctx.hotelCity)] || cleanCity(ctx.hotelCity)) : "";
       var qName = encodeURIComponent(((ctx.hotelName || "") + " " + destEn).trim());
       var qDest = encodeURIComponent(destEn);
       var hid = (ctx.hotelName && ctx.hotelCity) ? HOTEL_IDS[ctx.hotelName + "|" + ctx.hotelCity] : null;
-      if(name === "Booking.com") return "https://www.booking.com/searchresults.html?ss=" + qDest + "&checkin=" + ci + "&checkout=" + co + "&group_adults=" + g + "&group_children=0&no_rooms=1&" + AFF_PARAMS;
-      if(name === "Expedia" && hid && hid.e) return "https://www.expedia.com/" + hid.e + "?chkin=" + ci + "&chkout=" + co + "&rm1=a" + g + "&" + AFF_PARAMS;
-      if(name === "Expedia") return "https://www.expedia.com/Hotel-Search?destination=" + qDest + "&startDate=" + ci + "&endDate=" + co + "&adults=" + g + "&rooms=1&" + AFF_PARAMS;
+      if(name === "Booking.com") return "https://www.booking.com/searchresults.html?ss=" + qDest + "&checkin=" + ci + "&checkout=" + co + "&group_adults=" + g + "&group_children=0&no_rooms=1&" + AP;
+      if(name === "Expedia" && hid && hid.e) return "https://www.expedia.com/" + hid.e + "?chkin=" + ci + "&chkout=" + co + "&rm1=a" + g + "&" + AP;
+      if(name === "Expedia") return "https://www.expedia.com/Hotel-Search?destination=" + qDest + "&startDate=" + ci + "&endDate=" + co + "&adults=" + g + "&rooms=1&" + AP;
       /* Skyscanner فنادق: لا يوجد عنده بحث نصي بالمدينة — الرابط الحقيقي برقم وجهة موثّق فقط؛ بلا رقم موثّق نربط بصفحة
          فنادقه الرئيسية بدل مسار /hotels/q/ الذي يعيد 404 (احتياط موثّق، السياق لا ينتقل فيه) */
-      if(name === "Skyscanner" && SKY_CITY_IDS[destEn]) return "https://www.skyscanner.net/hotels/search?entity_id=" + SKY_CITY_IDS[destEn] + "&checkin=" + ci + "&checkout=" + co + "&adults=" + g + "&rooms=1&" + AFF_PARAMS;
-      if(name === "Skyscanner") return "https://www.skyscanner.net/hotels/?" + AFF_PARAMS;
-      if(name === "Kayak") return "https://www.kayak.com/hotels/" + qDest + "/" + ci + "/" + co + "/" + g + "adults?" + AFF_PARAMS;
+      if(name === "Skyscanner" && SKY_CITY_IDS[destEn]) return "https://www.skyscanner.net/hotels/search?entity_id=" + SKY_CITY_IDS[destEn] + "&checkin=" + ci + "&checkout=" + co + "&adults=" + g + "&rooms=1&" + AP;
+      if(name === "Skyscanner") return "https://www.skyscanner.net/hotels/?" + AP;
+      if(name === "Kayak") return "https://www.kayak.com/hotels/" + qDest + "/" + ci + "/" + co + "/" + g + "adults?" + AP;
       /* Hotels.com فنادق (بحث بالمدينة): صيغة موثّقة باختبار متصفح حي 2026-12-01 — destination=Tunis أعطى 300+ عقار، والتواريخ وضيفان وغرفة واحدة محمولون */
-      if(name === "Hotels.com") return "https://www.hotels.com/Hotel-Search?destination=" + qDest + "&startDate=" + ci + "&endDate=" + co + "&adults=" + g + "&rooms=1&" + AFF_PARAMS;
-      return hotelURL(ctx.hotelCity); /* Hotellook — الشريك الأساسي */
+      if(name === "Hotels.com") return "https://www.hotels.com/Hotel-Search?destination=" + qDest + "&startDate=" + ci + "&endDate=" + co + "&adults=" + g + "&rooms=1&" + AP;
+      return hotelURL(ctx.hotelCity, ctx.sub); /* Hotellook — الشريك الأساسي */
     }
     var f = ctx.fromCity ? cityIata(ctx.fromCity) : "", t = ctx.toCity ? cityIata(ctx.toCity) : "";
-    var avia = (f && t) ? aviaURL(ctx.fromCity, ctx.toCity) : null;
+    var avia = (f && t) ? aviaURL(ctx.fromCity, ctx.toCity, ctx.sub) : null;
     /* درجة الأعمال المختارة في الواجهة تُحمل فقط حيث صيغة الرابط موثّقة (Skyscanner: cabinclass، Kayak: مقطع /business)؛
        بقية المزودين لا صيغة رابط موثّقة للدرجة عندهم فتبقى روابطهم على الاقتصادية الافتراضية (قيد موثّق في §8) */
     var biz = ($("travelClass") && $("travelClass").value === "business");
@@ -418,8 +478,8 @@
        المعامل القديم adults= تتجاهله واجهة Skyscanner الحالية وتُرجع المسافرين إلى بالغ واحد (عيب رُصد في 4 موجات
        تحقق أسعار) — الصيغة الصحيحة: adultsv2 + cabinclass صريحة + childrenv2 + rtn. (بحث فنادق Skyscanner أعلاه
        مخطط مختلف — entity_id + adults= — ولم يُمسّ.) */
-    if(name === "Skyscanner" && f && t) return "https://www.skyscanner.net/transport/flights/" + f.toLowerCase() + "/" + t.toLowerCase() + "/" + ci.slice(2).replace(/-/g, "") + (tripType !== "oneway" && co ? "/" + co.slice(2).replace(/-/g, "") : "") + "/?adultsv2=" + g + "&cabinclass=" + (biz ? "business" : "economy") + "&childrenv2=&rtn=" + (tripType !== "oneway" && co ? "1" : "0") + "&" + AFF_PARAMS;
-    if(name === "Kayak" && f && t) return "https://www.kayak.com/flights/" + f + "-" + t + "/" + ci + (tripType !== "oneway" && co ? "/" + co : "") + (biz ? "/business" : "") + "/" + g + "adults?" + AFF_PARAMS;
+    if(name === "Skyscanner" && f && t) return "https://www.skyscanner.net/transport/flights/" + f.toLowerCase() + "/" + t.toLowerCase() + "/" + ci.slice(2).replace(/-/g, "") + (tripType !== "oneway" && co ? "/" + co.slice(2).replace(/-/g, "") : "") + "/?adultsv2=" + g + "&cabinclass=" + (biz ? "business" : "economy") + "&childrenv2=&rtn=" + (tripType !== "oneway" && co ? "1" : "0") + "&" + AP;
+    if(name === "Kayak" && f && t) return "https://www.kayak.com/flights/" + f + "-" + t + "/" + ci + (tripType !== "oneway" && co ? "/" + co : "") + (biz ? "/business" : "") + "/" + g + "adults?" + AP;
     if(name === "Expedia" && f && t){
       /* صيغة Expedia الموثّقة باختبار متصفح حي 2026-12-01 (ذهاب فقط: نتائج حقيقية والسياق محمول):
          flight-type=on&mode=search وتاريخ أمريكي MM/DD/YYYY مشفّراً بالكامل داخل starDate وleg1/leg2 —
@@ -431,15 +491,15 @@
       if(tripType !== "oneway" && co) eUrl += "&endDate=" + encodeURIComponent(rUS);
       eUrl += "&leg1=" + encodeURIComponent("from:" + f + ",to:" + t + ",departure:" + dUS + "TANYT");
       if(tripType !== "oneway" && co) eUrl += "&leg2=" + encodeURIComponent("from:" + t + ",to:" + f + ",departure:" + rUS + "TANYT");
-      return eUrl + "&passengers=" + encodeURIComponent("adults:" + g) + "&" + AFF_PARAMS;
+      return eUrl + "&passengers=" + encodeURIComponent("adults:" + g) + "&" + AP;
     }
     /* Momondo طيران: صيغة موثّقة باختبار متصفح حي 2026-12-01 (ذهاب وعودة MAD→ROM: 1,760 رحلة؛ ذهاب فقط CDG→IST: 458 رحلة — التواريخ والمسافرون محمولون).
        لا معامل موثّقاً لدرجة الأعمال عنده، فيبقى على صيغة الاقتصادية دائماً (نفس معاملة المزودين بلا صيغة درجة موثّقة). */
-    if(name === "Momondo" && f && t) return "https://www.momondo.com/flight-search/" + f + "-" + t + "/" + ci + (tripType !== "oneway" && co ? "/" + co : "") + "/" + g + "adults?" + AFF_PARAMS;
+    if(name === "Momondo" && f && t) return "https://www.momondo.com/flight-search/" + f + "-" + t + "/" + ci + (tripType !== "oneway" && co ? "/" + co : "") + "/" + g + "adults?" + AP;
     /* Booking.com طيران: لا فرع هنا عمداً — flights.booking.com طريق ميت («لا نقدّم رحلات في بلدك بعد»،
        وتبويب الطيران عندهم يعمل بـ Kayak)؛ أُزيل من قائمة مزوّدي الطيران أيضاً (2026-12-01). روابط فنادقه
        في فرع الفنادق أعلاه لم تُمسّ (موثّقة: 426 عقاراً لتونس). أي نداء طيران باسمه يسقط لاحتياط Aviasales. */
-    return avia || ("https://www.aviasales.com/?" + AFF_PARAMS); /* Aviasales — الشريك الأساسي */
+    return avia || ("https://www.aviasales.com/?" + AP); /* Aviasales — الشريك الأساسي */
   }
   function provRowsHTML(base, seed, unit, kind, ctx, ovr){
     unit = unit || 1;
@@ -460,9 +520,9 @@
       '<div class="meta-line"><span>🧳 '+f.bag+'</span>'+(f.nearby?'<span style="color:var(--blue);font-weight:800">مطار قريب بديل</span>':"")+'<span>قارنّا '+PROVIDERS_BY_KIND.flight.length+' مزوّدين لهذه الرحلة</span></div></div>' +
       '<div class="rcard-side"><span class="save-badge">وفّرت '+fmtDiff(pr.price, ch.price)+' <span class="pct">أرخص بـ '+Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))+'%</span></span><span class="best-tag">✓ الأرخص عند '+ch.name+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
       '<span class="from-lbl">ابتداءً من</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">'+(tripType==="oneway"?"ذهاب فقط":"ذهاب وعودة")+' · للشخص</span>' +
-      '<a class="book-btn" data-bk-kind="flight" href="'+provURL(ch.name, "flight", {fromCity:f.from, toCity:f.to})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
+      '<a class="book-btn" data-bk-kind="flight" href="'+provURL(ch.name, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights"})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
       '<button class="compare-btn" data-compare="pc-f'+idx+'">إخفاء المقارنة ▴</button></div></div>' +
-      '<div class="prov-list open" id="pc-f'+idx+'">'+provRowsHTML(f.price, seed, 1, "flight", {fromCity:f.from, toCity:f.to}, f.prov)+'</div></article>';
+      '<div class="prov-list open" id="pc-f'+idx+'">'+provRowsHTML(f.price, seed, 1, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights"}, f.prov)+'</div></article>';
   }
   function starsTxt(n){ if(!n) return ""; return "★".repeat(Math.max(0, Math.min(5, Math.round(n)))); }
   function ratingLabel(r){ if(r==null) return ""; return r>=9 ? "استثنائي" : r>=8.5 ? "ممتاز" : r>=8 ? "جيد جداً" : r>=7 ? "جيد" : r>=6 ? "مقبول" : "أساسي"; } /* وصف التقييم مشتق من درجة التقييم نفسها فقط — لا عدد مراجعات مخترع */
@@ -478,9 +538,9 @@
       '<div class="rcard-side"><span class="save-badge">وفّرت '+fmtDiff(pr.price, ch.price)+' <span class="pct">أرخص بـ '+Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))+'%</span></span><span class="best-tag">✓ الأرخص عند '+ch.name+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
       '<span class="from-lbl">ابتداءً من</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">لليلة الواحدة</span>' +
       '<span class="side-total">المجموع لـ '+n+(n===1?' ليلة':' ليالٍ')+': '+fmtStay(ch.price, n)+'</span>' +
-      '<a class="book-btn" data-bk-kind="hotel" href="'+provURL(ch.name, "hotel", {hotelCity:h.city, hotelName:h.name})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
+      '<a class="book-btn" data-bk-kind="hotel" href="'+provURL(ch.name, "hotel", {hotelCity:h.city, hotelName:h.name, sub:"sf_hotels"})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
       '<button class="compare-btn" data-compare="pc-h'+idx+'">إخفاء المقارنة ▴</button></div></div>' +
-      '<div class="prov-list open" id="pc-h'+idx+'">'+provRowsHTML(h.price, seed, 1, "hotel", {hotelCity:h.city, hotelName:h.name})+'</div></article>';
+      '<div class="prov-list open" id="pc-h'+idx+'">'+provRowsHTML(h.price, seed, 1, "hotel", {hotelCity:h.city, hotelName:h.name, sub:"sf_hotels"})+'</div></article>';
   }
   function tripCard(t, idx){
     var seed = seedFor("trip", idx);
@@ -490,9 +550,9 @@
       '<div class="meta-line" style="margin-top:2px"><span>'+t.note+'</span><span>تقييم <b style="color:var(--gold)">★ '+t.rating+'</b></span></div></div>' +
       '<div class="rcard-side"><span class="save-badge">وفّرت '+fmtDiff(pr.price, ch.price)+' <span class="pct">أرخص بـ '+Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))+'%</span></span><span class="best-tag">✓ الأرخص عند '+ch.name+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
       '<span class="from-lbl">ابتداءً من</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">للشخص · رحلة كاملة</span>' +
-      '<a class="book-btn" data-bk-kind="trip" href="'+provURL(ch.name, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
+      '<a class="book-btn" data-bk-kind="trip" href="'+provURL(ch.name, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips"})+'" target="_blank" rel="sponsored noopener">شوف العرض</a>' +
       '<button class="compare-btn" data-compare="pc-t'+idx+'">إخفاء المقارنة ▴</button></div></div>' +
-      '<div class="prov-list open" id="pc-t'+idx+'">'+provRowsHTML(t.price, seed, 1, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city})+'</div></article>';
+      '<div class="prov-list open" id="pc-t'+idx+'">'+provRowsHTML(t.price, seed, 1, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips"})+'</div></article>';
   }
 
   /* ---------- search / render ---------- */
@@ -766,7 +826,7 @@
   /* رابط «فندق الأسبوع» (دبي) ديناميكي: يُبنى بنفس صيغة hotelURL — الوجهة + تاريخا الدخول والخروج + عدد المسافرين الحاليون، ويُحدَّث عند كل تغيير */
   function syncWeekHotelLink(){
     var a = $("weekHotelLink");
-    if(a) a.href = hotelURL("دبي");
+    if(a) a.href = hotelURL("دبي", "sf_week");
   }
   syncWeekHotelLink();
   ["dateGo","dateBack","travelers"].forEach(function(id){
@@ -780,8 +840,8 @@
   }
 
   /* ---------- place card & breadcrumbs ---------- */
-  function hotellookURL(enName){
-    return "https://search.hotellook.com/?destination=" + encodeURIComponent(enName) + "&checkIn=" + $("dateGo").value + "&checkOut=" + $("dateBack").value + "&adults=" + travelersN() + "&" + AFF_PARAMS;
+  function hotellookURL(enName, sub){
+    return "https://search.hotellook.com/?destination=" + encodeURIComponent(enName) + "&checkIn=" + $("dateGo").value + "&checkOut=" + $("dateBack").value + "&adults=" + travelersN() + "&" + affP(sub);
   }
   function placeCardHTML(p){
     var path = p.cont ? '<nav class="crumbs" style="margin:0 0 4px"><span>الرئيسية</span><span class="sep">←</span><span>'+p.cont+'</span><span class="sep">←</span><span>'+p.country+'</span><span class="sep">←</span><span class="cur">'+p.ar+'</span></nav>' : "";
@@ -789,8 +849,8 @@
       '<h3>'+p.ar+' <span class="en-name" dir="ltr">'+p.en+'</span></h3>' +
       '<p>لا توجد بطاقات فنادق موثقة محلياً في '+p.ar+' بعد — لكن لا نهاية مسدودة: بحثنا الحي عند شريكنا يعرض فنادق وطائرات <b style="color:var(--ink)">'+p.ar+'</b> نفسها بالضبط، بتواريخك وعدد مسافريك، وبنفس وعد أفضل سعر.</p>' +
       '<div class="actions">' +
-      '<a class="go-live" href="'+hotellookURL(p.en)+'" target="_blank" rel="sponsored noopener">ابحث حياً عن فنادق '+p.ar+' — Hotellook</a>' +
-      (aviaURL(cleanCity($("fromInput").value) || "باريس", p.ar) ? '<a class="go-fly" href="'+aviaURL(cleanCity($("fromInput").value) || "باريس", p.ar)+'" target="_blank" rel="sponsored noopener">رحلات إلى '+p.ar+'</a>' : '<span class="go-fly-off">لا مطار دولي في '+p.ar+' نفسها — بحث الفنادق الحي فوق يخصّها هي بالضبط</span>') +
+      '<a class="go-live" href="'+hotellookURL(p.en, "sf_guide")+'" target="_blank" rel="sponsored noopener">ابحث حياً عن فنادق '+p.ar+' — Hotellook</a>' +
+      (aviaURL(cleanCity($("fromInput").value) || "باريس", p.ar, "sf_guide") ? '<a class="go-fly" href="'+aviaURL(cleanCity($("fromInput").value) || "باريس", p.ar, "sf_guide")+'" target="_blank" rel="sponsored noopener">رحلات إلى '+p.ar+'</a>' : '<span class="go-fly-off">لا مطار دولي في '+p.ar+' نفسها — بحث الفنادق الحي فوق يخصّها هي بالضبط</span>') +
       (p.cont ? '<a class="go-dir" href="#world" data-place-dir="'+p.ar+'">موضع '+p.ar+' في دليل دول العالم</a>' : "") +
       '</div></div>';
   }
@@ -1289,8 +1349,8 @@
       '<div class="ag-card-meta">' + starsTxt(h.stars) + ' · ' + (h.rating!=null ? S.starsGuests + ' ★ ' + h.rating + '/10 · ' : '') + S.perNight + '</div>' +
       '<div class="ag-card-price"><span class="from">' + S.fromLbl + '</span> ' + fmt(ch.price) + ' <span class="old">' + fmt(pr.price) + '</span></div>' +
       agSaveBadge(ch, pr, S) +
-      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(h.price, seedFor("hotel", x.idx), 1, "hotel", {hotelCity: h.city, hotelName: h.name}) + '</div>' +
-      '<a class="ag-book" data-bk-kind="hotel" href="' + provURL(ch.name, "hotel", {hotelCity: h.city, hotelName: h.name}) + '" target="_blank" rel="sponsored noopener">' + S.bookBtn + '</a>' +
+      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(h.price, seedFor("hotel", x.idx), 1, "hotel", {hotelCity: h.city, hotelName: h.name, sub: "sf_chat"}) + '</div>' +
+      '<a class="ag-book" data-bk-kind="hotel" href="' + provURL(ch.name, "hotel", {hotelCity: h.city, hotelName: h.name, sub: "sf_chat"}) + '" target="_blank" rel="sponsored noopener">' + S.bookBtn + '</a>' +
       '<div class="ag-honest">' + S.honesty + '</div></div>';
   }
   function agFlightCard(x, S){
@@ -1299,8 +1359,8 @@
       '<div class="ag-card-meta">' + f.dep + ' ← ' + f.arr + ' · ' + f.durTxt + ' · ' + f.stops + ' · ★ ' + f.rating + '</div>' +
       '<div class="ag-card-price"><span class="from">' + S.fromLbl + '</span> ' + fmt(ch.price) + ' <span class="old">' + fmt(pr.price) + '</span></div>' +
       agSaveBadge(ch, pr, S) +
-      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(f.price, seedFor("flight", x.idx), 1, "flight", {fromCity: f.from, toCity: f.to}, f.prov) + '</div>' +
-      '<a class="ag-book" data-bk-kind="flight" href="' + provURL(ch.name, "flight", {fromCity: f.from, toCity: f.to}) + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
+      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(f.price, seedFor("flight", x.idx), 1, "flight", {fromCity: f.from, toCity: f.to, sub: "sf_chat"}, f.prov) + '</div>' +
+      '<a class="ag-book" data-bk-kind="flight" href="' + provURL(ch.name, "flight", {fromCity: f.from, toCity: f.to, sub: "sf_chat"}) + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
       '<div class="ag-honest">' + S.honesty + '</div></div>';
   }
   function agTripCard(x, S){
@@ -1309,22 +1369,22 @@
       '<div class="ag-card-meta">' + t.days + ' ' + S.daysWord + ' · ★ ' + t.rating + ' · ' + t.note + '</div>' +
       '<div class="ag-card-price"><span class="from">' + S.fromLbl + '</span> ' + fmt(ch.price) + ' <span class="old">' + fmt(pr.price) + '</span></div>' +
       agSaveBadge(ch, pr, S) +
-      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(t.price, seedFor("trip", x.idx), 1, "trip", {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: t.city}) + '</div>' +
-      '<a class="ag-book" data-bk-kind="trip" href="' + provURL(ch.name, "trip", {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: t.city}) + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
+      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(t.price, seedFor("trip", x.idx), 1, "trip", {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: t.city, sub: "sf_chat"}) + '</div>' +
+      '<a class="ag-book" data-bk-kind="trip" href="' + provURL(ch.name, "trip", {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: t.city, sub: "sf_chat"}) + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
       '<div class="ag-honest">' + S.honesty + '</div></div>';
   }
   function agLiveCard(place, S){
     var from = cleanCity($("fromInput").value) || "باريس";
     return '<div class="ag-card"><div class="ag-card-name">' + place.ar + ' <span style="color:var(--muted);font-size:13px" dir="ltr">' + place.en + '</span></div>' +
-      '<a class="ag-book" href="' + hotellookURL(place.en) + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveHotelBtn, {city: place.ar}) + '</a>' +
-      (aviaURL(from, place.ar) ? '<a class="ag-book alt" href="' + aviaURL(from, place.ar) + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveFlightBtn, {city: place.ar}) + '</a>' : '') +
+      '<a class="ag-book" href="' + hotellookURL(place.en, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveHotelBtn, {city: place.ar}) + '</a>' +
+      (aviaURL(from, place.ar, "sf_chat") ? '<a class="ag-book alt" href="' + aviaURL(from, place.ar, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveFlightBtn, {city: place.ar}) + '</a>' : '') +
       '<div class="ag-honest">' + S.honesty + '</div></div>';
   }
   function agLiveFlightCard(a, b, S){
-    var u = aviaURL(a, b);
+    var u = aviaURL(a, b, "sf_chat");
     if(!u){
       return '<div class="ag-card"><div class="ag-card-name">' + a + ' ← ' + b + '</div>' +
-        '<a class="ag-book" href="' + hotellookURL(CITY_EN[cleanCity(b)] || b) + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveHotelBtn, {city: b}) + '</a>' +
+        '<a class="ag-book" href="' + hotellookURL(CITY_EN[cleanCity(b)] || b, "sf_chat") + '" target="_blank" rel="sponsored noopener">' + agFill(S.liveHotelBtn, {city: b}) + '</a>' +
         '<div class="ag-honest">' + S.honesty + '</div></div>';
     }
     return '<div class="ag-card"><div class="ag-card-name">' + a + ' ← ' + b + '</div>' +
