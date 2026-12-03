@@ -201,8 +201,16 @@
   setInterval(tickCountdown, 1000); tickCountdown();
 
   /* ---------- destinations ---------- */
+  /* فلتر «بدون تأشيرة للجزائريين»: دول يدخلها حامل الجواز الجزائري بدون تأشيرة مسبقة،
+     أو بتأشيرة عند الوصول، أو بتأشيرة إلكترونية — حسب جدول «Visa requirements for
+     Algerian citizens» (ويكيبيديا، لقطة نوفمبر 2026). عند الشك تُستبعد الدولة. */
+  var VF_DZ = {"الجزائر":1,"تونس":1,"المغرب":1,"ليبيا":1,"ماليزيا":1,"كينيا":1,"أنغولا":1,"هونغ كونغ":1,"المالديف":1,"موريشيوس":1,"لبنان":1,"السنغال":1,"الأردن":1,"البحرين":1,"إثيوبيا":1,"إيران":1,"مدغشقر":1,"موزمبيق":1,"نيبال":1,"تنزانيا":1,"أذربيجان":1,"أرمينيا":1,"أوزبكستان":1,"العراق":1,"باكستان":1,"تايلاند":1,"جورجيا":1,"ساحل العاج":1,"سريلانكا":1,"فيتنام":1,"فيجي":1,"قطر":1,"كازاخستان":1,"كوبا":1,"كولومبيا":1,"نيجيريا":1,"جنوب أفريقيا":1};
+  var vfOnly = false;
   function renderDests(){
-    $("destGrid").innerHTML = DESTS.map(function(d, i){
+    var entries = DESTS.map(function(d, i){ return {d:d, i:i}; });
+    if(vfOnly) entries = entries.filter(function(x){ return VF_DZ[x.d.country]; });
+    $("destGrid").innerHTML = entries.map(function(x){
+      var d = x.d, i = x.i;
       var cheaper = d.avg - d.from;
       return '<button type="button" class="dest" data-dest="'+i+'" aria-label="البحث عن عروض إلى '+d.name+'">' +
         '<span class="dest-img"><img src="'+d.img+'" alt="'+d.name+' — '+d.country+'" loading="lazy" decoding="async" /><span class="dest-tag">'+d.tag+'</span></span>' +
@@ -217,7 +225,23 @@
         runSearch(true);
       });
     });
+    var vc = $("vfCount");
+    if(vc){
+      if(vfOnly){ vc.style.display = ""; vc.textContent = entries.length + " وجهة بلا تأشيرة مسبقة"; }
+      else { vc.style.display = "none"; }
+    }
   }
+  (function initVfChip(){
+    var chip = $("vfChip");
+    if(!chip) return;
+    chip.addEventListener("click", function(){
+      vfOnly = !vfOnly;
+      chip.setAttribute("aria-pressed", vfOnly ? "true" : "false");
+      var note = $("vfNote");
+      if(note) note.style.display = vfOnly ? "" : "none";
+      renderDests();
+    });
+  })();
 
   /* ---------- budget finder: «وين تسافر بميزانيتك؟» ----------
      البيانات من FLIGHTS/HOTELS نفسها، والأسعار المعروضة هي نفس أسعار بطاقات الموقع
@@ -289,6 +313,14 @@
         bfType = b.getAttribute("data-bf");
         document.querySelectorAll("[data-bf]").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         renderBudget();
+      });
+    });
+    /* شريط «أكمل رحلتك» تحت نتائج الميزانية: روابط داخلية فقط — فنادق/رحلات عبر
+       أزرار التنقّل الحالية (setType)، والسيارة بسائق عبر مكتب الطلبات في #partners */
+    document.querySelectorAll("[data-bundle-type]").forEach(function(a){
+      a.addEventListener("click", function(){
+        var btn = document.querySelector('[data-navtab="' + a.getAttribute("data-bundle-type") + '"]');
+        if(btn) btn.click();
       });
     });
   })();

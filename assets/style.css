@@ -959,6 +959,16 @@
   .bf-seg button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14px;border-radius:6px;padding:7px 14px;min-height:38px}
   .bf-seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
   .bf-note{margin-top:10px}
+  .bundle-strip{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+  .bundle-title{font-weight:900;font-size:15.5px}
+  .bundle-links{display:flex;gap:8px;flex-wrap:wrap}
+  .bundle-links a{background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:14px;border-radius:999px;padding:8px 14px;text-decoration:none}
+  .bundle-links a:hover{background:var(--blue);color:#fff}
+  .bundle-note{flex-basis:100%;font-size:13px;color:var(--muted)}
+  .dest-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0 12px}
+  .vf-chip{border:1.5px solid var(--line2);background:var(--bg2);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;min-height:42px}
+  .vf-chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+  .vf-count{font-weight:800;font-size:14px;color:var(--muted)}
 
   /* ============ gift greeter: فقاعة التميمة لقسم الهدايا ============ */
   .mascot-wrap{position:relative;display:inline-block}

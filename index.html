@@ -361,6 +361,15 @@ document.addEventListener("click",function(e){
     </div>
     <div class="deals" id="bfGrid"></div>
     <div class="dir-empty" id="bfEmpty" style="display:none">ما لقينا حتى وجهة في هذه الميزانية — زيد شوية في الميزانية وتظهر لك وجهات أكثر 😊</div>
+    <div class="bundle-strip">
+      <span class="bundle-title">🧳 أكمل رحلتك: فندق + طائرة + سيارة بسائق</span>
+      <span class="bundle-links">
+        <a href="#top" data-bundle-type="hotel">🏨 فنادق</a>
+        <a href="#top" data-bundle-type="flight">✈️ رحلات</a>
+        <a href="#partners">🚗 سيارة بسائق — عبر مكتب الطلبات</a>
+      </span>
+      <span class="bundle-note">سعر السيارة بسائق يأكّد عند الاتصال — الفريق يؤكّد التوفر والسعر بالهاتف قبل أي التزام.</span>
+    </div>
     <p class="sec-sub bf-note">الأسعار «ابتداءً من» للمقارنة — السعر النهائي يُؤكَّد عند المزوّد.</p>
   </section>
 
@@ -492,6 +501,11 @@ document.addEventListener("click",function(e){
   <section id="destinations">
     <div class="sec-head"><h2>وجهات رائجة حول العالم</h2></div>
     <p class="sec-sub">اضغط على أي وجهة — وتجيك أرخص عروضها مباشرة.</p>
+    <div class="dest-tools">
+      <button type="button" class="vf-chip" id="vfChip" aria-pressed="false">🛂 بدون تأشيرة للجزائريين</button>
+      <span class="vf-count" id="vfCount" style="display:none"></span>
+    </div>
+    <p class="sec-sub vf-note" id="vfNote" style="display:none">الوجهات المعروضة: دول يدخلها حامل الجواز الجزائري بدون تأشيرة مسبقة، أو بتأشيرة عند الوصول، أو بتأشيرة إلكترونية — حسب جدول متطلبات التأشيرة للمواطنين الجزائريين (ويكيبيديا، نوفمبر 2026). القواعد تتبدّل — تأكّد دائماً من المتطلبات الرسمية قبل السفر.</p>
     <div class="dest-grid" id="destGrid"></div>
   </section>
 
