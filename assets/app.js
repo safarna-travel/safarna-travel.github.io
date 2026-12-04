@@ -249,6 +249,7 @@
   window.__sfStr = U;
   window.__sfFill = ufill;
   window.__sfCurLang = curLang;
+  window.__sfDispCity = dispCity;
   /* أسماء العرض فقط — القيم الخام في البيانات والروابط والسمات لا تُمسّ أبداً */
   var COUNTRY_EN = {};
   if(typeof WORLD !== "undefined") WORLD.forEach(function(c){ c[1].forEach(function(co){ if(!COUNTRY_EN[co[0]]) COUNTRY_EN[co[0]] = co[1]; }); });
@@ -289,6 +290,195 @@
     if(m = b.match(/^(\d+) كغ مشمولة$/)) return ufill(L.bagIncl, {n:m[1]});
     if(m = b.match(/^(\d+) كغ ×2$/)) return ufill(L.bagIncl2, {n:m[1]});
     return b;
+  }
+  var TAG_I18N = {
+    "معالم شهيرة":{fr:"Monuments célèbres", en:"Famous landmarks", es:"Monumentos famosos", ru:"Знаменитые достопримечательности"},
+    "بيغ بن والتايمز":{fr:"Big Ben et la Tamise", en:"Big Ben and the Thames", es:"El Big Ben y el Támesis", ru:"Биг-Бен и Темза"},
+    "معالم تاريخية":{fr:"Monuments historiques", en:"Historic landmarks", es:"Monumentos históricos", ru:"Исторические достопримечательности"},
+    "تسوق وحداثة":{fr:"Shopping et modernité", en:"Shopping and modernity", es:"Compras y modernidad", ru:"Шопинг и современность"},
+    "مانهاتن وناطحات السحاب":{fr:"Manhattan et ses gratte-ciel", en:"Manhattan and skyscrapers", es:"Manhattan y los rascacielos", ru:"Манхэттен и небоскрёбы"},
+    "القصر الكبير":{fr:"Le Grand Palais", en:"The Grand Palace", es:"El Gran Palacio", ru:"Большой дворец"},
+    "غران فيا":{fr:"Gran Vía", en:"Gran Vía", es:"Gran Vía", ru:"Гран-Виа"},
+    "الكولوسيوم":{fr:"Le Colisée", en:"The Colosseum", es:"El Coliseo", ru:"Колизей"},
+    "الأهرامات":{fr:"Les Pyramides", en:"The Pyramids", es:"Las Pirámides", ru:"Пирамиды"},
+    "برجا بتروناس":{fr:"Les tours Petronas", en:"The Petronas Towers", es:"Las Torres Petronas", ru:"Башни Петронас"},
+    "المدينة العتيقة والزيتونة":{fr:"La vieille médina et la Zitouna", en:"The old medina and Zitouna", es:"La medina antigua y Zitouna", ru:"Старая медина и Зитуна"},
+    "شواطئ فيروزية":{fr:"Plages turquoise", en:"Turquoise beaches", es:"Playas turquesas", ru:"Бирюзовые пляжи"},
+    "متحف الفن الإسلامي والخليج الغربي":{fr:"Musée d’art islamique et West Bay", en:"Museum of Islamic Art and West Bay", es:"Museo de Arte Islámico y West Bay", ru:"Музей исламского искусства и Уэст-Бей"},
+    "جامع الشيخ زايد الكبير":{fr:"Grande Mosquée Sheikh Zayed", en:"Sheikh Zayed Grand Mosque", es:"Gran Mezquita Sheikh Zayed", ru:"Большая мечеть шейха Зайда"},
+    "كورنيش البحر الأحمر ونافورة الملك فهد":{fr:"Corniche de la mer Rouge et fontaine du roi Fahd", en:"Red Sea Corniche and King Fahd Fountain", es:"Corniche del mar Rojo y fuente del Rey Fahd", ru:"Набережная Красного моря и фонтан короля Фахда"},
+    "أبراج الكويت":{fr:"Tours du Koweït", en:"Kuwait Towers", es:"Torres de Kuwait", ru:"Кувейтские башни"},
+    "كورنيش مطرح":{fr:"Corniche de Mutrah", en:"Mutrah Corniche", es:"Corniche de Mutrah", ru:"Набережная Муттрах"},
+    "جامع الفنا والكتبية":{fr:"Jemaa el-Fna et la Koutoubia", en:"Jemaa el-Fnaa and the Koutoubia", es:"Jemaa el-Fna y la Kutubía", ru:"Джемаа-эль-Фна и Кутубия"},
+    "مسجد الحسن الثاني":{fr:"Mosquée Hassan II", en:"Hassan II Mosque", es:"Mezquita Hassan II", ru:"Мечеть Хасана II"},
+    "خليج نعمة والبحر الأحمر":{fr:"Baie de Naama et mer Rouge", en:"Naama Bay and the Red Sea", es:"Bahía de Naama y mar Rojo", ru:"Залив Наама и Красное море"},
+    "لو مورن وشواطئ استوائية":{fr:"Le Morne et plages tropicales", en:"Le Morne and tropical beaches", es:"Le Morne y playas tropicales", ru:"Ле-Морн и тропические пляжи"},
+    "ساغرادا فاميليا":{fr:"Sagrada Família", en:"Sagrada Família", es:"Sagrada Familia", ru:"Саграда Фамилия"},
+    "القنوات التاريخية":{fr:"Canaux historiques", en:"Historic canals", es:"Canales históricos", ru:"Исторические каналы"},
+    "قصر شونبرون":{fr:"Château de Schönbrunn", en:"Schönbrunn Palace", es:"Palacio de Schönbrunn", ru:"Дворец Шёнбрунн"},
+    "جسر تشارلز":{fr:"Pont Charles", en:"Charles Bridge", es:"Puente de Carlos", ru:"Карлов мост"},
+    "الأكروبوليس":{fr:"L’Acropole", en:"The Acropolis", es:"La Acrópolis", ru:"Акрополь"},
+    "ميامي بيتش وأبراج الإنقاذ":{fr:"Miami Beach et tours de sauvetage", en:"Miami Beach and lifeguard towers", es:"Miami Beach y torres de salvamento", ru:"Майами-Бич и спасательные вышки"},
+    "علامة هوليوود":{fr:"Le panneau Hollywood", en:"The Hollywood Sign", es:"El letrero de Hollywood", ru:"Знак Голливуда"},
+    "مونتريال القديمة ونوتردام":{fr:"Vieux-Montréal et Notre-Dame", en:"Old Montreal and Notre-Dame", es:"El Montreal viejo y Notre-Dame", ru:"Старый Монреаль и Нотр-Дам"},
+    "الساحة الحمراء والقديس باسيل":{fr:"Place Rouge et Saint-Basile", en:"Red Square and Saint Basil's", es:"Plaza Roja y San Basilio", ru:"Красная площадь и собор Василия Блаженного"},
+    "كنيسة المخلّص على الدم":{fr:"Église du Sauveur-sur-le-Sang-Versé", en:"Church of the Saviour on Spilled Blood", es:"Iglesia del Salvador sobre la Sangre Derramada", ru:"Спас на Крови"},
+    "القصبة ومقام الشهيد وخليج الجزائر":{fr:"La Casbah, le Mémorial du Martyr et la baie d’Alger", en:"The Casbah, the Martyrs' Memorial and the Bay of Algiers", es:"La Casba, el Monumento a los Mártires y la bahía de Argel", ru:"Касба, Мемориал мучеников и Алжирский залив"},
+    "سانتا كروز والواجهة البحرية":{fr:"Santa Cruz et le front de mer", en:"Santa Cruz and the seafront", es:"Santa Cruz y el paseo marítimo", ru:"Санта-Крус и набережная"},
+    "الجسور المعلقة ووادي الرمال":{fr:"Les ponts suspendus et les gorges du Rhumel", en:"The suspension bridges and the Rhumel gorge", es:"Los puentes colgantes y el desfiladero del Rhumel", ru:"Висячие мосты и ущелье Руммель"},
+    "بازيليك القديس أوغسطين والكورنيش":{fr:"Basilique Saint-Augustin et la corniche", en:"Saint Augustine Basilica and the Corniche", es:"Basílica de San Agustín y la Corniche", ru:"Базилика Святого Августина и набережная"},
+    "قصور وادي مزاب — تراث اليونسكو":{fr:"Ksour de la vallée du M’zab — patrimoine UNESCO", en:"Ksour of the M'zab Valley — UNESCO heritage", es:"Ksour del valle del M’zab, patrimonio UNESCO", ru:"Ксары долины Мзаб — наследие ЮНЕСКО"},
+    "المسجد الكبير والمشور ولالة ستي":{fr:"La Grande Mosquée, le Mechouar et Lalla Setti", en:"The Great Mosque, the Mechouar and Lalla Setti", es:"La Gran Mezquita, el Mechouar y Lalla Setti", ru:"Большая мечеть, Мешуар и Лалла Сетти"},
+    "برج المملكة والدرعية التاريخية":{fr:"Tour Kingdom Centre et Diriyah historique", en:"Kingdom Centre Tower and historic Diriyah", es:"Torre Kingdom Centre y Diriyah histórica", ru:"Башня Kingdom Centre и историческая Эд-Диръия"},
+    "كورنيش الدمام وجزيرة المرجان":{fr:"Corniche de Dammam et île de Corail", en:"Dammam Corniche and Coral Island", es:"Corniche de Dammam e isla Coral", ru:"Набережная Даммама и Коралловый остров"},
+    "مركز التجارة العالمي وخليج البحرين":{fr:"World Trade Center et la baie de Bahreïn", en:"World Trade Center and Bahrain Bay", es:"World Trade Center y la bahía de Baréin", ru:"Всемирный торговый центр и залив Бахрейна"},
+    "المدرج الروماني وجبل القلعة":{fr:"L’amphithéâtre romain et la colline de la Citadelle", en:"The Roman Amphitheater and the Citadel Hill", es:"El anfiteatro romano y la colina de la Ciudadela", ru:"Римский амфитеатр и холм Цитадели"},
+    "الخزنة والسيق — المدينة الوردية":{fr:"Le Trésor et le Siq — la ville rose", en:"The Treasury and the Siq — the rose city", es:"El Tesoro y el Siq, la ciudad rosa", ru:"Сокровищница и Сик — розовый город"},
+    "شواطئ البحر الأحمر والشعاب المرجانية":{fr:"Plages de la mer Rouge et récifs coralliens", en:"Red Sea beaches and coral reefs", es:"Playas del mar Rojo y arrecifes de coral", ru:"Пляжи Красного моря и коралловые рифы"},
+    "صخرة الروشة وخليج زيتونة":{fr:"Rocher de Raouché et baie de Zaitunay", en:"Raouché Rock and Zaitunay Bay", es:"Roca de Raouché y bahía de Zaitunay", ru:"Скала Рауше и залив Зайтунай"},
+    "نهر دجلة وشارع المتنبي":{fr:"Le Tigre et la rue Al-Mutanabbi", en:"The Tigris River and Al-Mutanabbi Street", es:"El río Tigris y la calle Al-Mutanabbi", ru:"Река Тигр и улица Аль-Мутанабби"},
+    "حي المصيون ووسط المدينة":{fr:"Quartier d’Al-Masyoun et centre-ville", en:"Al-Masyoun district and downtown", es:"Barrio de Al-Masyoun y centro", ru:"Район Аль-Масюн и центр города"},
+    "برج آزادي وبرج ميلاد وجبال ألبرز":{fr:"Tour Azadi, tour Milad et monts Alborz", en:"Azadi Tower, Milad Tower and the Alborz mountains", es:"Torre Azadi, torre Milad y montes Alborz", ru:"Башня Азади, башня Милад и горы Эльбурс"},
+    "ضريح أتاتورك (أنت كابر) وقلعة أنقرة":{fr:"Mausolée d’Atatürk (Anıtkabir) et citadelle d’Ankara", en:"Atatürk's Mausoleum (Anıtkabir) and Ankara Castle", es:"Mausoleo de Atatürk (Anıtkabir) y castillo de Ankara", ru:"Мавзолей Ататюрка (Аныткабир) и Анкарская крепость"},
+    "كالايتشي وبوابة هادريان وشاطئ كونيالتي":{fr:"Kaleiçi, porte d’Hadrien et plage de Konyaaltı", en:"Kaleiçi, Hadrian's Gate and Konyaaltı Beach", es:"Kaleiçi, Puerta de Adriano y playa de Konyaaltı", ru:"Калеичи, ворота Адриана и пляж Коньяалты"},
+    "برج الساعة في كوناك وكوردون":{fr:"Tour de l’horloge de Konak et le Kordon", en:"Konak Clock Tower and the Kordon", es:"Torre del Reloj de Konak y el Kordon", ru:"Часовая башня Конак и Кордон"},
+    "قلعة بودروم ومارينا ياليكافاك":{fr:"Château de Bodrum et marina de Yalıkavak", en:"Bodrum Castle and Yalıkavak Marina", es:"Castillo de Bodrum y marina de Yalıkavak", ru:"Замок Бодрума и марина Ялыкавак"},
+    "المدينة القديمة وجامع السليمية وشارع ليدرا":{fr:"La vieille ville, la mosquée Selimiye et la rue Ledra", en:"The old town, Selimiye Mosque and Ledra Street", es:"La ciudad vieja, la mezquita Selimiye y la calle Ledra", ru:"Старый город, мечеть Селимие и улица Ледра"},
+    "المارينا والمدينة القديمة وشاطئ أماثوس":{fr:"La marina, la vieille ville et la plage d’Amathus", en:"The marina, the old town and Amathus beach", es:"La marina, la ciudad vieja y la playa de Amathus", ru:"Марина, старый город и пляж Аматус"},
+    "ألفاما والترام الأصفر ونهر التاجة":{fr:"Alfama, le tramway jaune et le Tage", en:"Alfama, the yellow tram and the Tagus River", es:"Alfama, el tranvía amarillo y el río Tajo", ru:"Алфама, жёлтый трамвай и река Тежу"},
+    "ريبيرا ونهر دورو":{fr:"Ribeira et le Douro", en:"Ribeira and the Douro River", es:"Ribeira y el río Duero", ru:"Рибейра и река Дору"},
+    "الدومو وغاليريا فيتوريو إيمانويل":{fr:"Le Duomo et la Galleria Vittorio Emanuele", en:"The Duomo and Galleria Vittorio Emanuele", es:"El Duomo y la Galleria Vittorio Emanuele", ru:"Дуомо и галерея Виктора Эммануила"},
+    "القناة الكبرى وجسر ريالتو":{fr:"Le Grand Canal et le pont du Rialto", en:"The Grand Canal and Rialto Bridge", es:"El Gran Canal y el puente de Rialto", ru:"Гранд-канал и мост Риальто"},
+    "قبة الدومو ونهر أرنو":{fr:"Le dôme du Duomo et l’Arno", en:"The Duomo dome and the Arno River", es:"La cúpula del Duomo y el río Arno", ru:"Купол Дуомо и река Арно"},
+    "خليج نابولي وفيزوف وقلعة البيضة":{fr:"Baie de Naples, Vésuve et Castel dell’Ovo", en:"Bay of Naples, Vesuvius and Castel dell'Ovo", es:"Bahía de Nápoles, Vesubio y Castel dell’Ovo", ru:"Неаполитанский залив, Везувий и замок Кастель-дель-Ово"},
+    "ساحة إسبانيا والخيرالدا":{fr:"Place d’Espagne et la Giralda", en:"Plaza de España and the Giralda", es:"Plaza de España y la Giralda", ru:"Площадь Испании и Хиральда"},
+    "مدينة الفنون والعلوم":{fr:"Cité des Arts et des Sciences", en:"City of Arts and Sciences", es:"Ciudad de las Artes y las Ciencias", ru:"Город искусств и наук"},
+    "كاتدرائية لا سيو وخليج بالما":{fr:"Cathédrale La Seu et baie de Palma", en:"La Seu Cathedral and the Bay of Palma", es:"Catedral de La Seu y bahía de Palma", ru:"Собор Ла Сеу и залив Пальмы"},
+    "برومناد ديزانغليه وخليج الملائكة":{fr:"Promenade des Anglais et baie des Anges", en:"Promenade des Anglais and the Bay of Angels", es:"Promenade des Anglais y bahía de los Ángeles", ru:"Променад-дез-Англе и залив Ангелов"},
+    "الميناء القديم ونوتردام دو لا غارد":{fr:"Le Vieux-Port et Notre-Dame de la Garde", en:"The Old Port and Notre-Dame de la Garde", es:"El Puerto Viejo y Notre-Dame de la Garde", ru:"Старый порт и Нотр-Дам-де-ла-Гард"},
+    "بازيليك فوفريير ونهرا الرون والصون":{fr:"Basilique de Fourvière et les fleuves Rhône et Saône", en:"Fourvière Basilica and the Rhône and Saône rivers", es:"Basílica de Fourvière y los ríos Ródano y Saona", ru:"Базилика Фурвьер и реки Рона и Сона"},
+    "قلعة إدنبرة والمدينة العتيقة":{fr:"Château d’Édimbourg et la vieille ville", en:"Edinburgh Castle and the Old Town", es:"Castillo de Edimburgo y la ciudad vieja", ru:"Эдинбургский замок и Старый город"},
+    "قاعة المدينة وساحة ألبرت":{fr:"L’hôtel de ville et Albert Square", en:"The Town Hall and Albert Square", es:"El Ayuntamiento y Albert Square", ru:"Ратуша и площадь Альберта"},
+    "بوابة براندنبورغ":{fr:"Porte de Brandebourg", en:"Brandenburg Gate", es:"Puerta de Brandeburgo", ru:"Бранденбургские ворота"},
+    "مارين بلاتز ودار البلدية الجديدة":{fr:"Marienplatz et le Nouvel Hôtel de Ville", en:"Marienplatz and the New Town Hall", es:"Marienplatz y el Nuevo Ayuntamiento", ru:"Мариенплац и Новая ратуша"},
+    "أفق الماين ورومربرغ":{fr:"La skyline du Main et Römerberg", en:"The Main skyline and Römerberg", es:"El skyline del Meno y Römerberg", ru:"Горизонт Майна и Рёмерберг"},
+    "شبايشرشتات وإلبفيلهارموني":{fr:"Speicherstadt et l’Elbphilharmonie", en:"Speicherstadt and the Elbphilharmonie", es:"Speicherstadt y la Elbphilharmonie", ru:"Шпайхерштадт и Эльбская филармония"},
+    "جسر إيراسموس والميناء":{fr:"Pont Érasme et le port", en:"Erasmus Bridge and the port", es:"Puente Erasmo y el puerto", ru:"Мост Эразма и порт"},
+    "الساحة الكبرى (غران بلاس)":{fr:"La Grand-Place (Grote Markt)", en:"The Grand Place (Grote Markt)", es:"La Grand Place (Grote Markt)", ru:"Гран-Плас (Гроте Маркт)"},
+    "نهر ليمات وغروسمونستر":{fr:"La Limmat et le Grossmünster", en:"The Limmat River and Grossmünster", es:"El río Limmat y el Grossmünster", ru:"Река Лиммат и Гроссмюнстер"},
+    "نافورة جيه دو وبحيرة جنيف":{fr:"Le Jet d’Eau et le lac Léman", en:"The Jet d'Eau and Lake Geneva", es:"El Jet d’Eau y el lago Lemán", ru:"Фонтан Же-До и Женевское озеро"},
+    "قلعة هوهنسالزبورغ والمدينة العتيقة":{fr:"Forteresse de Hohensalzburg et la vieille ville", en:"Hohensalzburg Fortress and the Old Town", es:"Fortaleza de Hohensalzburg y la ciudad vieja", ru:"Крепость Хоэнзальцбург и Старый город"},
+    "ساحة القلعة والمدينة العتيقة":{fr:"Place du Château et la vieille ville", en:"Castle Square and the Old Town", es:"Plaza del Castillo y la ciudad vieja", ru:"Замковая площадь и Старый город"},
+    "ساحة السوق الرئيسية وكنيسة مريم":{fr:"Place du Marché principal et basilique Sainte-Marie", en:"Main Market Square and St Mary's Basilica", es:"Plaza del Mercado Principal y basílica de Santa María", ru:"Главная рыночная площадь и Мариацкий костёл"},
+    "البرلمان وجسر السلاسل على الدانوب":{fr:"Le Parlement et le pont des Chaînes sur le Danube", en:"The Parliament and Chain Bridge over the Danube", es:"El Parlamento y el Puente de las Cadenas sobre el Danubio", ru:"Парламент и Цепной мост через Дунай"},
+    "البرج الأبيض والواجهة البحرية":{fr:"La Tour Blanche et le front de mer", en:"The White Tower and the waterfront", es:"La Torre Blanca y el paseo marítimo", ru:"Белая башня и набережная"},
+    "قلعة كوليس والميناء الفينيسي — كريت":{fr:"Forteresse de Koules et le port vénitien — Crète", en:"Koules Fortress and the Venetian harbour — Crete", es:"Fortaleza de Koules y el puerto veneciano, Creta", ru:"Крепость Кулес и венецианская гавань — Крит"},
+    "أويا والقباب الزرقاء والكالديرا":{fr:"Oia, les dômes bleus et la caldeira", en:"Oia, the blue domes and the caldera", es:"Oia, las cúpulas azules y la caldera", ru:"Ия, синие купола и кальдера"},
+    "طواحين كاتو ميلي وليتل فينيس":{fr:"Moulins de Kato Mili et Little Venice", en:"Kato Mili windmills and Little Venice", es:"Molinos de Kato Mili y Little Venice", ru:"Ветряные мельницы Като-Мили и Маленькая Венеция"},
+    "الكاتدرائية وساحة بان يلاتشيتش":{fr:"La cathédrale et la place Ban Jelačić", en:"The Cathedral and Ban Jelačić Square", es:"La catedral y la plaza Ban Jelačić", ru:"Собор и площадь Бана Йелачича"},
+    "المدينة العتيقة وأسوارها على الأدرياتيكي":{fr:"La vieille ville et ses remparts sur l’Adriatique", en:"The Old Town and its walls on the Adriatic", es:"La ciudad vieja y sus murallas sobre el Adriático", ru:"Старый город и его стены на Адриатике"},
+    "غاملا ستان والقصر الملكي":{fr:"Gamla Stan et le Palais Royal", en:"Gamla Stan and the Royal Palace", es:"Gamla Stan y el Palacio Real", ru:"Гамла Стан и Королевский дворец"},
+    "دار الأوبرا وفيورد أوسلو":{fr:"L’Opéra et le fjord d’Oslo", en:"The Opera House and Oslo Fjord", es:"La Ópera y el fiordo de Oslo", ru:"Оперный театр и Осло-фьорд"},
+    "نيهافن وحدائق تيفولي":{fr:"Nyhavn et les jardins de Tivoli", en:"Nyhavn and Tivoli Gardens", es:"Nyhavn y los jardines Tivoli", ru:"Нюхавн и сады Тиволи"},
+    "الكاتدرائية وساحة السينات":{fr:"La cathédrale et la place du Sénat", en:"The Cathedral and Senate Square", es:"La catedral y la plaza del Senado", ru:"Собор и Сенатская площадь"},
+    "هالغريمسكيركيا والشفق القطبي":{fr:"Hallgrímskirkja et les aurores boréales", en:"Hallgrímskirkja and the northern lights", es:"Hallgrímskirkja y las auroras boreales", ru:"Хатльгримскиркья и северное сияние"},
+    "جسر هابيني ونهر ليفي":{fr:"Ha’penny Bridge et la Liffey", en:"Ha'penny Bridge and the River Liffey", es:"Puente Ha’penny y el río Liffey", ru:"Мост Хапенни и река Лиффи"},
+    "كرملين قازان ومسجد قول شريف":{fr:"Kremlin de Kazan et mosquée Kul Sharif", en:"Kazan Kremlin and Kul Sharif Mosque", es:"Kremlin de Kazán y mezquita Kul Sharif", ru:"Казанский кремль и мечеть Кул-Шариф"},
+    "منتجعات البحر الأسود والميناء البحري":{fr:"Stations de la mer Noire et le port maritime", en:"Black Sea resorts and the sea port", es:"Resorts del mar Negro y el puerto marítimo", ru:"Курорты Чёрного моря и морской порт"},
+    "كاتدرائية القديسة صوفيا والميدان":{fr:"Cathédrale Sainte-Sophie et le Maïdan", en:"St Sophia Cathedral and Maidan", es:"Catedral de Santa Sofía y el Maidán", ru:"Софийский собор и Майдан"},
+    "طوكيو سكاي تري وتقاطع شيبويا":{fr:"Tokyo Skytree et le carrefour de Shibuya", en:"Tokyo Skytree and Shibuya Crossing", es:"Tokyo Skytree y el cruce de Shibuya", ru:"Tokyo Skytree и перекрёсток Сибуя"},
+    "قلعة أوساكا ودوتونبوري":{fr:"Château d’Osaka et Dotonbori", en:"Osaka Castle and Dotonbori", es:"Castillo de Osaka y Dotonbori", ru:"Замок Осаки и Дотонбори"},
+    "المعبد الذهبي كينكاكو-جي وغيون":{fr:"Le temple doré Kinkaku-ji et Gion", en:"Kinkaku-ji Golden Temple and Gion", es:"El templo dorado Kinkaku-ji y Gion", ru:"Золотой храм Кинкаку-дзи и Гион"},
+    "قصر غيونغبوكغونغ وبرج نامسان":{fr:"Palais Gyeongbokgung et tour Namsan", en:"Gyeongbokgung Palace and Namsan Tower", es:"Palacio Gyeongbokgung y torre Namsan", ru:"Дворец Кёнбоккун и башня Намсан"},
+    "المدينة المحرمة وسور الصين العظيم":{fr:"La Cité interdite et la Grande Muraille de Chine", en:"The Forbidden City and the Great Wall of China", es:"La Ciudad Prohibida y la Gran Muralla China", ru:"Запретный город и Великая Китайская стена"},
+    "البوند وبرج لؤلؤة الشرق":{fr:"Le Bund et la tour de la Perle de l’Orient", en:"The Bund and the Oriental Pearl Tower", es:"El Bund y la Torre de la Perla Oriental", ru:"Набережная Вайтань и башня «Восточная жемчужина»"},
+    "ميناء فيكتوريا وقمة فيكتوريا":{fr:"Le port de Victoria et le pic Victoria", en:"Victoria Harbour and Victoria Peak", es:"El puerto de Victoria y el pico Victoria", ru:"Гавань Виктория и пик Виктория"},
+    "مارينا باي وحدائق الخليج":{fr:"Marina Bay et Gardens by the Bay", en:"Marina Bay and Gardens by the Bay", es:"Marina Bay y Gardens by the Bay", ru:"Марина-Бей и «Сады у залива»"},
+    "جزر في في وخليج فانغ نغا":{fr:"Îles Phi Phi et baie de Phang Nga", en:"Phi Phi Islands and Phang Nga Bay", es:"Islas Phi Phi y bahía de Phang Nga", ru:"Острова Пхи-Пхи и залив Пхангнга"},
+    "معبد الحقيقة وشاطئ جومتين":{fr:"Le Sanctuaire de la Vérité et la plage de Jomtien", en:"The Sanctuary of Truth and Jomtien Beach", es:"El Santuario de la Verdad y la playa de Jomtien", ru:"Храм Истины и пляж Джомтьен"},
+    "معبد دوي سوثيب والمدينة القديمة":{fr:"Temple Doi Suthep et la vieille ville", en:"Doi Suthep Temple and the Old City", es:"Templo Doi Suthep y la ciudad vieja", ru:"Храм Дой Сутхеп и Старый город"},
+    "بحيرة هوان كيم والحي القديم":{fr:"Lac Hoan Kiem et le vieux quartier", en:"Hoan Kiem Lake and the Old Quarter", es:"Lago Hoan Kiem y el barrio antiguo", ru:"Озеро Хоанкием и Старый квартал"},
+    "كاتدرائية نوتردام وسوق بن ثانه":{fr:"Cathédrale Notre-Dame et marché Ben Thanh", en:"Notre Dame Cathedral and Ben Thanh Market", es:"Catedral de Notre Dame y mercado Ben Thanh", ru:"Собор Нотр-Дам и рынок Бен Тхань"},
+    "الجسر الذهبي وتلال با نا":{fr:"Le Pont d’Or et les collines de Ba Na", en:"The Golden Bridge and Ba Na Hills", es:"El Puente Dorado y las colinas Ba Na", ru:"Золотой мост и холмы Ба На"},
+    "بوابة الهند والقلعة الحمراء وقطب منار":{fr:"Porte de l’Inde, Fort Rouge et Qutub Minar", en:"India Gate, the Red Fort and Qutub Minar", es:"Puerta de la India, Fuerte Rojo y Qutub Minar", ru:"Ворота Индии, Красный форт и Кутб-Минар"},
+    "بوابة الهند ومارين درايف":{fr:"Porte de l’Inde et Marine Drive", en:"Gateway of India and Marine Drive", es:"Puerta de la India y Marine Drive", ru:"Ворота Индии и Марин-Драйв"},
+    "شواطئ كاندوليم وباغا وقلعة أغوادا":{fr:"Plages de Candolim et Baga et fort Aguada", en:"Candolim and Baga beaches and Fort Aguada", es:"Playas de Candolim y Baga y fuerte Aguada", ru:"Пляжи Кандолим и Бага и форт Агуада"},
+    "جزيرة بالي — شواطئ نوسا دوا ومعبد أولون دانو":{fr:"Île de Bali — plages de Nusa Dua et temple Ulun Danu", en:"Bali Island — Nusa Dua beaches and Ulun Danu Temple", es:"Isla de Bali: playas de Nusa Dua y templo Ulun Danu", ru:"Остров Бали — пляжи Нуса-Дуа и храм Улун Дану"},
+    "النصب الوطني موناس والمدينة القديمة كوتا توا":{fr:"Le monument national Monas et la vieille ville de Kota Tua", en:"The Monas National Monument and Kota Tua old town", es:"El monumento nacional Monas y la ciudad vieja de Kota Tua", ru:"Национальный монумент Монас и старый город Кота Туа"},
+    "إنتراموروس وخليج مانيلا":{fr:"Intramuros et la baie de Manille", en:"Intramuros and Manila Bay", es:"Intramuros y la bahía de Manila", ru:"Интрамурос и Манильский залив"},
+    "صليب ماجلان وجزيرة ماكتان":{fr:"Croix de Magellan et île de Mactan", en:"Magellan's Cross and Mactan Island", es:"Cruz de Magallanes e isla de Mactán", ru:"Крест Магеллана и остров Мактан"},
+    "برج اللوتس وغال فيس غرين":{fr:"La tour du Lotus et Galle Face Green", en:"The Lotus Tower and Galle Face Green", es:"La Torre del Loto y Galle Face Green", ru:"Башня Лотоса и Галле Фейс Грин"},
+    "ستوبا بوداناث وساحة دوربار":{fr:"Stupa de Boudhanath et place Durbar", en:"Boudhanath Stupa and Durbar Square", es:"Estupa de Boudhanath y plaza Durbar", ru:"Ступа Боднатх и площадь Дурбар"},
+    "ضريح القائد مزار القائد وشاطئ كليفتون":{fr:"Mazar-e-Quaid et la plage de Clifton", en:"Mazar-e-Quaid and Clifton Beach", es:"Mazar-e-Quaid y la playa de Clifton", ru:"Мавзолей Джинны и пляж Клифтон"},
+    "مسجد بادشاهي وقلعة لاهور":{fr:"Mosquée Badshahi et fort de Lahore", en:"Badshahi Mosque and Lahore Fort", es:"Mezquita Badshahi y fuerte de Lahore", ru:"Мечеть Бадшахи и Лахорская крепость"},
+    "مسجد فيصل وتلال مارغالا":{fr:"Mosquée Faisal et les collines de Margalla", en:"Faisal Mosque and the Margalla Hills", es:"Mezquita Faisal y las colinas de Margalla", ru:"Мечеть Фейсала и холмы Маргалла"},
+    "قلعة لالباغ وقصر أحسن منزل":{fr:"Fort de Lalbagh et palais Ahsan Manzil", en:"Lalbagh Fort and Ahsan Manzil Palace", es:"Fuerte de Lalbagh y palacio Ahsan Manzil", ru:"Форт Лалбаг и дворец Ахсан Манзил"},
+    "تمثال أمير تيمور ومجمع حضرت إمام":{fr:"Statue d’Amir Timur et complexe Hazrati Imam", en:"Amir Timur statue and the Hazrati Imam complex", es:"Estatua de Amir Timur y complejo Hazrati Imam", ru:"Памятник Амиру Тимуру и комплекс Хазрати Имам"},
+    "كاتدرائية الصعود وجبال تيان شان":{fr:"Cathédrale de l’Ascension et les monts Tian Shan", en:"Ascension Cathedral and the Tian Shan mountains", es:"Catedral de la Ascensión y los montes Tian Shan", ru:"Вознесенский собор и горы Тянь-Шань"},
+    "أبراج اللهب والمدينة القديمة إيشيري شهر":{fr:"Tours de la Flamme et la vieille ville d’Icheri Sheher", en:"Flame Towers and the Icheri Sheher old city", es:"Torres de la Llama y la ciudad vieja Icheri Sheher", ru:"Пламенные башни и старый город Ичери-шехер"},
+    "قلعة ناريكالا والمدينة القديمة وجسر السلام":{fr:"Forteresse de Narikala, la vieille ville et le pont de la Paix", en:"Narikala Fortress, the Old Town and the Bridge of Peace", es:"Fortaleza de Narikala, la ciudad vieja y el Puente de la Paz", ru:"Крепость Нарикала, Старый город и Мост Мира"},
+    "ساحة الجمهورية وشلالات كاسكاد":{fr:"Place de la République et la Cascade", en:"Republic Square and the Cascade", es:"Plaza de la República y la Cascada", ru:"Площадь Республики и Каскад"},
+    "شاطئ أكادير وقصبة أوفلا والمارينا":{fr:"Plage d’Agadir, la kasbah d’Agadir Oufla et la marina", en:"Agadir beach, the Kasbah of Agadir Oufla and the marina", es:"Playa de Agadir, la casba de Agadir Oufla y la marina", ru:"Пляж Агадира, касба Агадир Уфла и марина"},
+    "فاس البالي وباب بو الجلود":{fr:"Fès el-Bali et Bab Bou Jeloud", en:"Fes el Bali and Bab Bou Jeloud", es:"Fez el Bali y Bab Bou Jeloud", ru:"Фес-эль-Бали и Баб Бу Джелуд"},
+    "القصبة وخليج طنجة ورأس سبارطيل":{fr:"La kasbah, la baie de Tanger et le cap Spartel", en:"The Kasbah, the Bay of Tangier and Cape Spartel", es:"La casba, la bahía de Tánger y el cabo Espartel", ru:"Касба, Танжерский залив и мыс Спартель"},
+    "البحر الأحمر والشعاب المرجانية والمارينا":{fr:"La mer Rouge, les récifs coralliens et la marina", en:"The Red Sea, coral reefs and the marina", es:"El mar Rojo, los arrecifes de coral y la marina", ru:"Красное море, коралловые рифы и марина"},
+    "قلعة قايتباي ومكتبة الإسكندرية والكورنيش":{fr:"Citadelle de Qaitbey, Bibliothèque d’Alexandrie et la corniche", en:"Qaitbey Citadel, the Library of Alexandria and the Corniche", es:"Ciudadela de Qaitbey, Biblioteca de Alejandría y la Corniche", ru:"Цитадель Кайтбей, Александрийская библиотека и набережная"},
+    "الكرنك ومعبد الأقصر ووادي الملوك":{fr:"Karnak, le temple de Louxor et la Vallée des Rois", en:"Karnak, Luxor Temple and the Valley of the Kings", es:"Karnak, el templo de Luxor y el Valle de los Reyes", ru:"Карнак, Луксорский храм и Долина царей"},
+    "معبد فيلة والفلوكة وجزيرة الفنتين":{fr:"Temple de Philae, les felouques et l’île Éléphantine", en:"Philae Temple, feluccas and Elephantine Island", es:"Templo de Philae, las falucas y la isla Elefantina", ru:"Храм Фил, фелюги и остров Элефантина"},
+    "حومة السوق وبرج الغازي مصطفى وشواطئ الجزيرة":{fr:"Houmt Souk, Borj El Kebir et les plages de l’île", en:"Houmt Souk, Borj El Kebir and the island's beaches", es:"Houmt Souk, Borj El Kebir y las playas de la isla", ru:"Хумт-Сук, Бордж-эль-Кебир и пляжи острова"},
+    "رباط المنستير والمارينا":{fr:"Le Ribat de Monastir et la marina", en:"The Ribat of Monastir and the marina", es:"El Ribat de Monastir y la marina", ru:"Рибат Монастира и марина"},
+    "ميدان الشهداء والسرايا الحمراء والمدينة القديمة":{fr:"Place des Martyrs, le Château Rouge et la vieille ville", en:"Martyrs' Square, the Red Castle and the Old City", es:"Plaza de los Mártires, el Castillo Rojo y la ciudad vieja", ru:"Площадь Мучеников, Красный замок и Старый город"},
+    "نصب النهضة الأفريقية وجزيرة غوريه":{fr:"Le Monument de la Renaissance africaine et l’île de Gorée", en:"The African Renaissance Monument and Gorée Island", es:"El Monumento al Renacimiento Africano y la isla de Gorée", ru:"Монумент африканского возрождения и остров Горе"},
+    "حي بلاتو وكاتدرائية القديس بولس وبحيرة إيبرييه":{fr:"Quartier du Plateau, cathédrale Saint-Paul et lagune Ébrié", en:"Plateau district, St Paul's Cathedral and the Ébrié Lagoon", es:"Barrio de Plateau, catedral de San Pablo y laguna Ébrié", ru:"Район Плато, собор Святого Павла и лагуна Эбрие"},
+    "جزيرة فيكتوريا وبحيرة لاغوس وشاطئ ليكي":{fr:"Victoria Island, la lagune de Lagos et la plage de Lekki", en:"Victoria Island, Lagos Lagoon and Lekki Beach", es:"Isla Victoria, laguna de Lagos y playa de Lekki", ru:"Остров Виктория, лагуна Лагоса и пляж Лекки"},
+    "صخرة آسو والمسجد الوطني وبحيرة جابي":{fr:"Aso Rock, la mosquée nationale et le lac Jabi", en:"Aso Rock, the National Mosque and Jabi Lake", es:"Aso Rock, la mezquita nacional y el lago Jabi", ru:"Скала Асо, Национальная мечеть и озеро Джаби"},
+    "منتزه نيروبي الوطني ومركز الزرافات":{fr:"Parc national de Nairobi et le Giraffe Centre", en:"Nairobi National Park and the Giraffe Centre", es:"Parque Nacional de Nairobi y el Giraffe Centre", ru:"Национальный парк Найроби и Центр жирафов"},
+    "ستون تاون وشاطئ كيندوا والأبواب المنحوتة":{fr:"Stone Town, la plage de Kendwa et les portes sculptées", en:"Stone Town, Kendwa Beach and the carved doors", es:"Stone Town, la playa de Kendwa y las puertas talladas", ru:"Стоун-Таун, пляж Кендва и резные двери"},
+    "شبه جزيرة مساساني والميناء وجزيرة بونغويو":{fr:"Péninsule de Msasani, le port et l’île de Bongoyo", en:"Msasani Peninsula, the harbour and Bongoyo Island", es:"Península de Msasani, el puerto y la isla de Bongoyo", ru:"Полуостров Мсасани, гавань и остров Бонгойо"},
+    "ساحة مسكل ومتحف لوسي وجبل إنتوتو":{fr:"Place Meskel, le musée Lucy et le mont Entoto", en:"Meskel Square, the Lucy Museum and Mount Entoto", es:"Plaza Meskel, el Museo Lucy y el monte Entoto", ru:"Площадь Мескель, музей Люси и гора Энтото"},
+    "جبل الطاولة وواجهة فيكتوريا وألفريد":{fr:"Montagne de la Table et le V&A Waterfront", en:"Table Mountain and the V&A Waterfront", es:"Montaña de la Mesa y el V&A Waterfront", ru:"Столовая гора и набережная V&A"},
+    "ساندتون وويستكليف وحديقة الحيوان":{fr:"Sandton, Westcliff et le zoo", en:"Sandton, Westcliff and the Zoo", es:"Sandton, Westcliff y el zoo", ru:"Сандтон, Уэстклифф и зоопарк"},
+    "الميل الذهبي وشاطئ أومهلانغا والمحيط الهندي":{fr:"Le Golden Mile, la plage d’Umhlanga et l’océan Indien", en:"The Golden Mile, Umhlanga Beach and the Indian Ocean", es:"La Milla Dorada, la playa de Umhlanga y el océano Índico", ru:"Золотая миля, пляж Умхланга и Индийский океан"},
+    "جزيرة لواندا وخليج لواندا وقلعة ساو ميغيل":{fr:"Île de Luanda, baie de Luanda et forteresse de São Miguel", en:"Luanda Island, Luanda Bay and São Miguel Fortress", es:"Isla de Luanda, bahía de Luanda y fortaleza de São Miguel", ru:"Остров Луанда, залив Луанды и крепость Сан-Мигель"},
+    "أفينيدا مارينال وكاتدرائية مابوتو وبولانا":{fr:"Avenida Marginal, la cathédrale de Maputo et Polana", en:"Avenida Marginal, Maputo Cathedral and Polana", es:"Avenida Marginal, catedral de Maputo y Polana", ru:"Авенида Маржинал, собор Мапуту и Полана"},
+    "قصر الملكة وبحيرة أنوسي وتل أنالامانغا":{fr:"Le Palais de la Reine, le lac Anosy et la colline d’Analamanga", en:"The Queen's Palace, Lake Anosy and Analamanga Hill", es:"El Palacio de la Reina, el lago Anosy y la colina de Analamanga", ru:"Дворец королевы, озеро Ануси и холм Аналаманга"},
+    "برج سي إن وبحيرة أونتاريو":{fr:"Tour CN et lac Ontario", en:"CN Tower and Lake Ontario", es:"Torre CN y lago Ontario", ru:"Башня CN и озеро Онтарио"},
+    "ستانلي بارك وكول هاربر وجبال نورث شور":{fr:"Stanley Park, Coal Harbour et les montagnes de la North Shore", en:"Stanley Park, Coal Harbour and the North Shore Mountains", es:"Stanley Park, Coal Harbour y las montañas North Shore", ru:"Стэнли-парк, Коул-Харбор и горы Норт-Шор"},
+    "نهر شيكاغو وميلينيوم بارك وبرج ويليس":{fr:"Rivière Chicago, Millennium Park et la Willis Tower", en:"Chicago River, Millennium Park and Willis Tower", es:"Río Chicago, Millennium Park y la Torre Willis", ru:"Река Чикаго, Миллениум-парк и Уиллис-тауэр"},
+    "ذا ستريب ونافورة بيلاجيو":{fr:"Le Strip et les fontaines du Bellagio", en:"The Strip and the Bellagio Fountains", es:"The Strip y las fuentes del Bellagio", ru:"Стрип и фонтаны Белладжио"},
+    "والت ديزني وورلد وقلعة سندريلا":{fr:"Walt Disney World et le château de Cendrillon", en:"Walt Disney World and Cinderella Castle", es:"Walt Disney World y el castillo de Cenicienta", ru:"Walt Disney World и замок Золушки"},
+    "جسر البوابة الذهبية وفيشرمانز وارف":{fr:"Pont du Golden Gate et Fisherman’s Wharf", en:"Golden Gate Bridge and Fisherman's Wharf", es:"Puente Golden Gate y Fisherman’s Wharf", ru:"Мост Золотые Ворота и Рыбацкая пристань"},
+    "ميناء بوسطن وطريق الحرية وبوسطن كومون":{fr:"Le port de Boston, le Freedom Trail et Boston Common", en:"Boston Harbor, the Freedom Trail and Boston Common", es:"El puerto de Boston, el Freedom Trail y Boston Common", ru:"Бостонская гавань, Тропа свободы и Бостон-Коммон"},
+    "البيت الأبيض ونصب واشنطن والكابيتول":{fr:"La Maison Blanche, le Washington Monument et le Capitole", en:"The White House, the Washington Monument and the Capitol", es:"La Casa Blanca, el Monumento a Washington y el Capitolio", ru:"Белый дом, монумент Вашингтона и Капитолий"},
+    "قصر الفنون الجميلة والزوكالو وريفورما":{fr:"Palais des Beaux-Arts, le Zócalo et Reforma", en:"Palace of Fine Arts, the Zócalo and Reforma", es:"Palacio de Bellas Artes, el Zócalo y Reforma", ru:"Дворец изящных искусств, Сокало и Реформа"},
+    "شواطئ منطقة الفنادق وبحر الكاريبي الفيروزي":{fr:"Plages de la zone hôtelière et la mer des Caraïbes turquoise", en:"Hotel Zone beaches and the turquoise Caribbean Sea", es:"Playas de la Zona Hotelera y el mar Caribe turquesa", ru:"Пляжи гостиничной зоны и бирюзовое Карибское море"},
+    "الماليكون والسيارات الكلاسيكية والكابيتوليو":{fr:"Le Malecón, les voitures classiques et le Capitolio", en:"The Malecón, classic cars and the Capitolio", es:"El Malecón, los coches clásicos y el Capitolio", ru:"Малекон, классические автомобили и Капитолий"},
+    "شاطئ بافارو والنخيل والرمال البيضاء":{fr:"Plage de Bávaro, palmiers et sables blancs", en:"Bávaro Beach, palm trees and white sands", es:"Playa Bávaro, palmeras y arenas blancas", ru:"Пляж Баваро, пальмы и белые пески"},
+    "شاطئ كوباكابانا والمسيح الفادي وجبل السكر":{fr:"Plage de Copacabana, le Christ Rédempteur et le Pain de Sucre", en:"Copacabana Beach, Christ the Redeemer and Sugarloaf", es:"Playa de Copacabana, el Cristo Redentor y el Pan de Azúcar", ru:"Пляж Копакабана, Христос-Искупитель и Сахарная голова"},
+    "شارع باوليستا وحديقة إيبيرابويرا":{fr:"Avenue Paulista et parc Ibirapuera", en:"Paulista Avenue and Ibirapuera Park", es:"Avenida Paulista y parque Ibirapuera", ru:"Проспект Паулиста и парк Ибирапуэра"},
+    "المسلة وشارع 9 يوليو وحي لا بوكا الملون":{fr:"L’Obélisque, l’avenue 9 de Julio et le quartier coloré de La Boca", en:"The Obelisk, 9 de Julio Avenue and colourful La Boca", es:"El Obelisco, la avenida 9 de Julio y el colorido barrio de La Boca", ru:"Обелиск, проспект 9 Июля и красочный район Ла-Бока"},
+    "برج كوستانيرا وجبال الأنديز الثلجية":{fr:"Tour Costanera et les Andes enneigées", en:"Costanera Tower and the snowy Andes", es:"Torre Costanera y los Andes nevados", ru:"Башня Костанера и снежные Анды"},
+    "مالكون ميرافلوريس ومنحدرات المحيط الهادئ":{fr:"Malecón de Miraflores et les falaises du Pacifique", en:"Miraflores Malecón and the Pacific cliffs", es:"Malecón de Miraflores y los acantilados del Pacífico", ru:"Малекон Мирафлорес и тихоокеанские скалы"},
+    "تل مونسيراتي وحي لا كانديلاريا ومتحف الذهب":{fr:"Colline de Monserrate, La Candelaria et le musée de l’Or", en:"Monserrate Hill, La Candelaria and the Gold Museum", es:"Cerro de Monserrate, La Candelaria y el Museo del Oro", ru:"Холм Монсеррат, Ла-Канделария и Музей золота"},
+    "المدينة المسوّرة وبرج الساعة والبحر الكاريبي":{fr:"La ville fortifiée, la tour de l’Horloge et la mer des Caraïbes", en:"The Walled City, the Clock Tower and the Caribbean Sea", es:"La ciudad amurallada, la Torre del Reloj y el mar Caribe", ru:"Город-крепость, Часовая башня и Карибское море"},
+    "دار الأوبرا وجسر الميناء":{fr:"L’Opéra et le Harbour Bridge", en:"The Opera House and Harbour Bridge", es:"La Ópera y el Harbour Bridge", ru:"Оперный театр и Харбор-Бридж"},
+    "نهر يارا ومحطة فلندرز ستريت":{fr:"La rivière Yarra et la gare de Flinders Street", en:"The Yarra River and Flinders Street Station", es:"El río Yarra y la estación de Flinders Street", ru:"Река Ярра и вокзал Флиндерс-стрит"},
+    "برج سكاي وميناء وايتماتا":{fr:"Sky Tower et le port de Waitematā", en:"Sky Tower and Waitematā Harbour", es:"Sky Tower y el puerto de Waitematā", ru:"Скай-тауэр и гавань Вайтемата"},
+    "جزيرة ديناراو وجزر مامانوكا وشواطئ فيجي الفيروزية":{fr:"Île de Denarau, îles Mamanuca et les plages turquoise des Fidji", en:"Denarau Island, the Mamanuca Islands and Fiji's turquoise beaches", es:"Isla Denarau, islas Mamanuca y las playas turquesas de Fiyi", ru:"Остров Денарау, острова Маманука и бирюзовые пляжи Фиджи"},
+    "رأس كربون والقصبة وخليج بجاية":{fr:"Cap Carbon, la Casbah et le golfe de Béjaïa", en:"Cap Carbon, the Casbah and the Gulf of Béjaïa", es:"Cabo Carbon, la Casba y el golfo de Béjaïa", ru:"Мыс Карбон, касба и залив Беджаи"},
+    "عين الفوارة والهضاب العليا":{fr:"Aïn El Fouara et les Hauts Plateaux", en:"Ain El Fouara and the High Plateaus", es:"Ain El Fouara y las Altas Mesetas", ru:"Айн-эль-Фуара и Высокие плато"},
+    "المقبرة الملكية الموريتانية والآثار الرومانية":{fr:"Le Mausolée royal de Maurétanie et les ruines romaines", en:"The Royal Mausoleum of Mauretania and Roman ruins", es:"El Mausoleo Real de Mauritania y las ruinas romanas", ru:"Королевский мавзолей Мавретании и римские руины"},
+    "المدينة القديمة وشواطئ صلامندر":{fr:"La vieille ville et les plages de Salamandre", en:"The old town and Salamandre beaches", es:"La ciudad vieja y las playas de Salamandre", ru:"Старый город и пляжи Саламандры"},
+    "مدينة الألف قبة ووادي سوف":{fr:"La ville aux mille dômes et l’oued Souf", en:"The city of a thousand domes and Oued Souf", es:"La ciudad de las mil cúpulas y el Oued Souf", ru:"Город тысячи куполов и Уэд-Суф"},
+    "الأهقار وقمة أسكرم":{fr:"Le Hoggar et le mont Assekrem", en:"The Hoggar and Mount Assekrem", es:"El Hoggar y el monte Assekrem", ru:"Хоггар и гора Ассекрем"},
+    "القصر الأحمر وواحات قورارة":{fr:"Le ksar rouge et les oasis du Gourara", en:"The Red Ksar and the Gourara oases", es:"El ksar rojo y los oasis del Gourara", ru:"Красный ксар и оазисы Гурары"},
+    "بوابة الصحراء وواحات الزيبان":{fr:"La porte du Sahara et les oasis des Ziban", en:"The Gate of the Sahara and the Ziban oases", es:"La Puerta del Sáhara y los oasis del Ziban", ru:"Врата Сахары и оазисы Зибан"},
+    "قلب صناعة النفط والغاز في الصحراء":{fr:"Le cœur de l’industrie pétrolière et gazière au Sahara", en:"The heart of the oil and gas industry in the Sahara", es:"El corazón de la industria del petróleo y el gas en el Sáhara", ru:"Сердце нефтегазовой промышленности в Сахаре"}
+  };
+  function dispTag(t){
+    if(curLang() === "ar" || !t) return t;
+    var m = TAG_I18N[t];
+    return (m && m[curLang()]) || t;
   }
   function dispDur(t){
     if(curLang() === "ar" || !t) return t;
@@ -368,7 +558,7 @@
       var dName = dispCity(d.name);
       var dCountry = (curLang()==="ar") ? d.country : ((placeOf(d.name) && placeOf(d.name).countryEn) || dispCountry(d.country));
       return '<button type="button" class="dest" data-dest="'+i+'" aria-label="'+ufill(L.destAria, {name:dName})+'">' +
-        '<span class="dest-img"><img src="'+d.img+'" alt="'+dName+' — '+dCountry+'" loading="lazy" decoding="async" /><span class="dest-tag">'+d.tag+'</span></span>' +
+        '<span class="dest-img"><img src="'+d.img+'" alt="'+dName+' — '+dCountry+'" loading="lazy" decoding="async" /><span class="dest-tag">'+dispTag(d.tag)+'</span></span>' +
         '<span class="dest-info"><span class="nm"><span>'+dName+'</span><span class="pr">'+L.fromLbl+' '+fmt(d.from)+'</span></span>' +
         '<span class="ct">'+dCountry+' · '+L.roundTripWord+'</span><br /><span class="cheaper">'+ufill(L.cheaperAvg, {amt:fmt(cheaper)})+'</span></span></button>';
     }).join("");
@@ -2159,19 +2349,29 @@
   function pstr(){ return window.__sfStr ? window.__sfStr() : null; }
   function pfill(t, m){ return window.__sfFill ? window.__sfFill(t, m) : t; }
   function profDisp(pr){ var l = plang(); return (l !== "ar" && PROF_I18N[pr] && PROF_I18N[pr][l]) || pr; }
+  function cityDisp(c){
+    if(!window.__sfDispCity) return c;
+    var d = window.__sfDispCity(c);
+    if(d !== c) return d;
+    var parts = String(c).split("،");
+    if(parts.length < 2) return c;
+    var out = parts.map(function(x){ return window.__sfDispCity(x.trim()); });
+    for(var i = 0; i < out.length; i++){ if(out[i] === parts[i].trim()) return c; }
+    return out.join(", ");
+  }
   var cities = [], profs = [];
   PARTNERS.forEach(function(p){
     if(cities.indexOf(p.c) < 0) cities.push(p.c);
     if(profs.indexOf(p.p) < 0) profs.push(p.p);
   });
   cities.sort(); profs.sort();
-  cities.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; cityEl.appendChild(o); });
+  cities.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=cityDisp(c); cityEl.appendChild(o); });
   profs.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; profEl.appendChild(o); });
   function card(p){
     var S = pstr();
     var h = '<article class="partner-card">';
     h += '<div class="pc-top"><h3>' + esc(p.n) + '</h3>' + (p.v ? '<span class="pc-badge">' + (S ? S.partnerVerified : "✓ موثّق") + '</span>' : '') + '</div>';
-    h += '<p class="pc-prof">' + esc(profDisp(p.p)) + ' · ' + esc(p.c) + '</p>';
+    h += '<p class="pc-prof">' + esc(profDisp(p.p)) + ' · ' + esc(cityDisp(p.c)) + '</p>';
     if(p.cov) h += '<p class="pc-cov">📍 ' + esc(p.cov) + '</p>';
     if(p.d) h += '<p class="pc-desc">' + esc(p.d) + '</p>';
     if(p.veh) h += '<p class="pc-veh">🚗 ' + esc(p.veh) + '</p>';
@@ -2196,6 +2396,7 @@
   cityEl.addEventListener("change", render);
   profEl.addEventListener("change", render);
   window.__sfPartnersLang = function(){
+    if(cityEl) Array.prototype.forEach.call(cityEl.options, function(o){ if(o.value) o.textContent = cityDisp(o.value); });
     if(profEl) Array.prototype.forEach.call(profEl.options, function(o){ if(o.value) o.textContent = profDisp(o.value); });
     render();
   };
