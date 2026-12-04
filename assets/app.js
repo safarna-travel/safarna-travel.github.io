@@ -493,28 +493,35 @@
     else tpl = L.totalNightsMany;
     return ufill(tpl, {n:n, amt:amt});
   }
-  /* إعادة رسم كل الأقسام الديناميكية باللغة الحالية — يستدعيها مبدّل اللغات بعد تمريرته الثابتة */
+  /* إعادة رسم كل الأقسام الديناميكية باللغة الحالية — يستدعيها مبدّل اللغات بعد تمريرته الثابتة.
+     كل خطوة محميّة وحدها: أي استثناء في أي قسم لا يجوع بقية الأقسام (تحديث الشركاء كان آخر
+     سطر في السلسلة، فأي خطأ قبله كان يتركه على عربيته بصمت). */
+  function safeStep(fn){ try{ fn(); }catch(e){} }
   window.__sfRerender = function(){
     var L = U();
-    renderDeals(); renderDests(); renderBudget(); renderTop10();
-    $("destLabel").textContent = currentType === "hotel" ? L.labelDestHotel : (currentType === "trip" ? L.labelDestTrip : L.labelDestTo);
-    $("dateGoLabel").textContent = currentType === "hotel" ? L.labelDateHotel : L.labelDateGo;
-    var mpv = parseInt($("maxPrice").value, 10);
-    $("maxPriceLabel").textContent = mpv >= 250000 ? L.maxAll : ufill(L.maxUpTo, {amt:fmt(mpv)});
+    safeStep(renderDeals); safeStep(renderDests); safeStep(renderBudget); safeStep(renderTop10);
+    safeStep(function(){
+      $("destLabel").textContent = currentType === "hotel" ? L.labelDestHotel : (currentType === "trip" ? L.labelDestTrip : L.labelDestTo);
+      $("dateGoLabel").textContent = currentType === "hotel" ? L.labelDateHotel : L.labelDateGo;
+      var mpv = parseInt($("maxPrice").value, 10);
+      $("maxPriceLabel").textContent = mpv >= 250000 ? L.maxAll : ufill(L.maxUpTo, {amt:fmt(mpv)});
+    });
     /* الدليل: إعادة بناء مع الحفاظ على الدول المفتوحة ومرشّح البحث الحالي */
-    var openCos = [];
-    document.querySelectorAll(".country.open[data-country]").forEach(function(b){ openCos.push(b.getAttribute("data-country")); });
-    dirBuilt = {};
-    renderDirectory();
-    openCos.forEach(function(cn){ openCountryInDir(cn); });
-    var df = $("dirFilter");
-    if(df && df.value) applyDirFilter(df.value);
-    runSearch(false);
+    safeStep(function(){
+      var openCos = [];
+      document.querySelectorAll(".country.open[data-country]").forEach(function(b){ openCos.push(b.getAttribute("data-country")); });
+      dirBuilt = {};
+      renderDirectory();
+      openCos.forEach(function(cn){ openCountryInDir(cn); });
+      var df = $("dirFilter");
+      if(df && df.value) applyDirFilter(df.value);
+    });
+    safeStep(function(){ runSearch(false); });
     /* المحادثة قبل أي تفاعل: التحية والرقائق تتبع لغة الصفحة */
     try{
       if(!AG_GREETED && typeof AG_TRANSCRIPT !== "undefined" && !AG_TRANSCRIPT.length){ AG_LANG = curLang(); agRenderQuick(); }
     }catch(e){}
-    if(window.__sfPartnersLang) window.__sfPartnersLang();
+    safeStep(function(){ if(window.__sfPartnersLang) window.__sfPartnersLang(); });
   };
 
   /* ---------- deals ---------- */
@@ -2395,11 +2402,50 @@
   searchEl.addEventListener("input", render);
   cityEl.addEventListener("change", render);
   profEl.addEventListener("change", render);
+  /* قناة مستقلة لتحديث لغة الدليل: عناصر التحكم الثابتة (placeholder وaria-label وخيارا
+     «الكل») تترجمها تمريرات applyLang من سمات الترجمة نفسها المحفوظة على العناصر؛ نعيد
+     تأكيدها هنا من السمات نفسها، ويُستدعى التحديث أيضاً من مستمع نقر خاص بأزرار اللغة
+     (مؤجّل بصفر حتى يكتمل معالج المبدّل نفسه) — فلا يبقى الدليل رهينة سلسلة إعادة الرسم.
+     القيم العربية الأصلية محفوظة عند التهيئة قبل أي تبديل، ووضع العربية يبقى مطابقاً. */
+  var AR_PH = searchEl ? searchEl.getAttribute("placeholder") : null,
+      AR_SAL = searchEl ? searchEl.getAttribute("aria-label") : null,
+      AR_CAL = cityEl ? cityEl.getAttribute("aria-label") : null,
+      AR_PAL = profEl ? profEl.getAttribute("aria-label") : null,
+      AR_C0 = (cityEl && cityEl.options[0]) ? cityEl.options[0].textContent : null,
+      AR_P0 = (profEl && profEl.options[0]) ? profEl.options[0].textContent : null;
+  function reassertTools(){
+    var l = plang();
+    function setA(el, attr, key, arVal){
+      if(!el) return;
+      if(l === "ar"){ if(arVal !== null && arVal !== undefined) el.setAttribute(attr, arVal); return; }
+      var v = el.getAttribute(key + l);
+      if(v !== null) el.setAttribute(attr, v);
+    }
+    setA(searchEl, "placeholder", "data-ph-", AR_PH);
+    setA(searchEl, "aria-label", "data-al-", AR_SAL);
+    setA(cityEl, "aria-label", "data-al-", AR_CAL);
+    setA(profEl, "aria-label", "data-al-", AR_PAL);
+    function setO(sel, arVal){
+      if(!sel || !sel.options[0]) return;
+      var o = sel.options[0];
+      if(l === "ar"){ if(arVal !== null && arVal !== undefined) o.textContent = arVal; return; }
+      var v = o.getAttribute("data-" + l);
+      if(v !== null) o.textContent = v;
+    }
+    setO(cityEl, AR_C0);
+    setO(profEl, AR_P0);
+  }
   window.__sfPartnersLang = function(){
     if(cityEl) Array.prototype.forEach.call(cityEl.options, function(o){ if(o.value) o.textContent = cityDisp(o.value); });
     if(profEl) Array.prototype.forEach.call(profEl.options, function(o){ if(o.value) o.textContent = profDisp(o.value); });
+    reassertTools();
     render();
   };
+  document.querySelectorAll(".lang-bar button").forEach(function(b){
+    b.addEventListener("click", function(){
+      setTimeout(function(){ if(window.__sfPartnersLang) window.__sfPartnersLang(); }, 0);
+    });
+  });
   render();
   document.querySelectorAll("[data-open-chat]").forEach(function(btn){
     btn.addEventListener("click", function(){
