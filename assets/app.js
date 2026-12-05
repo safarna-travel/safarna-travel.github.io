@@ -129,10 +129,21 @@
     if(tripType !== "oneway" && $("dateBack").value) seg += dmOf($("dateBack").value);
     return "https://www.aviasales.com/search/" + seg + travelersN() + "?" + affP(sub);
   }
+  /* أسماء لا يحلّها بحث Hotellook النصي إلى وجهتها الصحيحة («Mecca» ليست اسم المدينة في قواعد
+     المزوّدين — اسمها الموثّق «Makkah» — فكان الرابط يهبط على وجهة افتراضية خاطئة): تُوجَّه هذه
+     لبحث Hotels.com بصيغته الموثقة في provURL أدناه، وبنفس الاسم الموثّق. تحقق بالجلب الحي
+     2026-12-05: destination=Makkah أعطى فنادق مكة الحقيقية بأسعارها (Jumeirah Jabal Omar…)،
+     وMedina/Dubai/Istanbul/Cairo/Tunis/Paris كلها تحلّ صحيحاً بأسمائها الحالية. */
+  var HOTEL_DEST_FIX = {"Mecca":"Makkah", "مكة المكرمة":"Makkah"};
+  function hotelSearchURL(enName, sub){
+    var fix = HOTEL_DEST_FIX[enName];
+    if(fix) return "https://www.hotels.com/Hotel-Search?destination=" + encodeURIComponent(fix) + "&startDate=" + $("dateGo").value + "&endDate=" + $("dateBack").value + "&adults=" + travelersN() + "&rooms=1&" + affP(sub);
+    return "https://search.hotellook.com/?destination=" + encodeURIComponent(enName) + "&checkIn=" + $("dateGo").value + "&checkOut=" + $("dateBack").value + "&adults=" + travelersN() + "&" + affP(sub);
+  }
   function hotelURL(city, sub){
     var pl = placeOf(city);
     var d = CITY_EN[cleanCity(city)] || (pl ? pl.en : "") || cleanCity(city) || "Paris";
-    return "https://search.hotellook.com/?destination=" + encodeURIComponent(d) + "&checkIn=" + $("dateGo").value + "&checkOut=" + $("dateBack").value + "&adults=" + travelersN() + "&" + affP(sub);
+    return hotelSearchURL(d, sub);
   }
   var PROVIDERS_BY_KIND = {
     flight: [
@@ -877,10 +888,9 @@
   }
 
   /* ---------- search / render ---------- */
-  function runSearch(scroll){
-    if(typeof syncWeekHotelLink === "function") syncWeekHotelLink();
-    var dest = cleanCity($("destInput").value);
-    var ALIASES = {"حمامة":"الحمامات","حمامات":"الحمامات","ال حمامات":"الحمامات","hammamet":"الحمامات",
+  /* جدول الأسماء البديلة — مصدر واحد للحقيقة: بحث الوجهة ووكيل الدردشة ومرشّح الدليل
+     كلها تقرأ منه (كان محبوساً داخل runSearch فلم يصله مرشّح الدليل). */
+  var CITY_ALIASES = {"حمامة":"الحمامات","حمامات":"الحمامات","ال حمامات":"الحمامات","hammamet":"الحمامات",
       "doha":"الدوحة","abu dhabi":"أبوظبي","abudhabi":"أبوظبي","ابوظبي":"أبوظبي","jeddah":"جدة","jedda":"جدة",
       "mecca":"مكة المكرمة","makkah":"مكة المكرمة","مكة":"مكة المكرمة","مكه":"مكة المكرمة","مكه المكرمه":"مكة المكرمة","مكة المكرمه":"مكة المكرمة",
       "medina":"المدينة المنورة","madinah":"المدينة المنورة","madina":"المدينة المنورة","المدينة":"المدينة المنورة","المدينه":"المدينة المنورة","المدينه المنوره":"المدينة المنورة","المدينة المنوره":"المدينة المنورة",
@@ -979,6 +989,10 @@
       "melbourne":"ملبورن","ملبورن":"ملبورن",
       "auckland":"أوكلاند","أوكلاند":"أوكلاند","اوكلاند":"أوكلاند",
       "nadi":"نادي","fiji":"نادي","نادي":"نادي","فيجي":"نادي"};
+  function runSearch(scroll){
+    if(typeof syncWeekHotelLink === "function") syncWeekHotelLink();
+    var dest = cleanCity($("destInput").value);
+    var ALIASES = CITY_ALIASES;
     AGENT_ALIASES = ALIASES;
     var aliasKey = dest.toLowerCase();
     if(ALIASES[aliasKey]) dest = ALIASES[aliasKey];
@@ -1165,7 +1179,7 @@
 
   /* ---------- place card & breadcrumbs ---------- */
   function hotellookURL(enName, sub){
-    return "https://search.hotellook.com/?destination=" + encodeURIComponent(enName) + "&checkIn=" + $("dateGo").value + "&checkOut=" + $("dateBack").value + "&adults=" + travelersN() + "&" + affP(sub);
+    return hotelSearchURL(enName, sub);
   }
   function placeCardHTML(p){
     var L = U();
@@ -1323,6 +1337,8 @@
   }
   function applyDirFilter(qRaw){
     var q = (qRaw||"").trim().toLowerCase();
+    /* نفس تطبيع بحث الوجهة: الاسم البديل (مكه، umrah، وادي سوف…) يُحلّ لمدينته القانونية أولاً */
+    var aliasCanon = CITY_ALIASES[q] || null;
     var tree = $("dirTree"), empty = $("dirEmpty");
     if(!q){
       document.querySelectorAll(".cont-block").forEach(function(b){ b.style.display = ""; });
@@ -1337,7 +1353,7 @@
     WORLD.forEach(function(cont){
       cont[1].forEach(function(co){
         var countryHit = co[0].toLowerCase().indexOf(q)>-1 || co[1].toLowerCase().indexOf(q)>-1;
-        var cities = sortedCities(co).filter(function(c){ return countryHit || c.ar.toLowerCase().indexOf(q)>-1 || c.en.toLowerCase().indexOf(q)>-1; });
+        var cities = sortedCities(co).filter(function(c){ return countryHit || (aliasCanon && c.ar === aliasCanon) || c.ar.toLowerCase().indexOf(q)>-1 || c.en.toLowerCase().indexOf(q)>-1; });
         if(!countryHit && !cities.length) return;
         any = true;
         var fMain = (curLang()==="ar") ? markTxt(co[0], q) : markTxt(co[1], q), fSub = (curLang()==="ar") ? markTxt(co[1], q) : markTxt(co[0], q);
