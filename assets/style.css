@@ -1006,3 +1006,17 @@
   .lang-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .lang-bar button{border:1.5px solid rgba(128,140,150,.55);background:transparent;color:inherit;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:800;font-family:inherit;min-height:38px;cursor:pointer}
   .lang-bar button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  /* ============ direct booking (page 2) entry points ============ */
+  .main-nav a.nav-hajz{background:var(--green);border-color:var(--green);color:#fff;padding-inline:16px;box-shadow:0 2px 12px rgba(6,118,71,.45);font-weight:900}
+  .main-nav a.nav-hajz:hover{background:#045c33;color:#fff}
+  .agency-box{margin:22px 0 4px;background:linear-gradient(120deg,var(--navy) 0%,var(--blue-dark) 55%,var(--green) 135%);color:#fff;border-radius:20px;padding:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .agency-box::after{content:"";position:absolute;inset-inline-end:-46px;top:-46px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.09)}
+  .agency-mark{width:80px;height:80px;flex:none;border-radius:50%;background:#fff;color:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.25);position:relative;z-index:1}
+  .agency-mark svg{width:46px;height:46px}
+  .agency-txt{flex:1 1 330px;position:relative;z-index:1}
+  .agency-txt h2{margin:0 0 6px;font-size:27px;font-weight:900;line-height:1.3}
+  .agency-txt p{margin:0;font-size:15.5px;line-height:1.75;color:#eaf4ff}
+  .agency-cta{position:relative;z-index:1;background:#fff;color:var(--green);font-weight:900;font-size:17px;text-decoration:none;border-radius:999px;padding:14px 26px;min-height:54px;display:inline-flex;align-items:center;gap:9px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .agency-cta:hover{background:var(--green-soft);color:#045c33}
+  @media(max-width:640px){.agency-box{padding:18px 16px;gap:14px}.agency-mark{width:62px;height:62px}.agency-mark svg{width:36px;height:36px}.agency-txt h2{font-size:23px}.agency-cta{width:100%;justify-content:center}}
