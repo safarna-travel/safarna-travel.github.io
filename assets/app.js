@@ -564,7 +564,7 @@
       var item, title, dTitle, who, img, base, ctx;
       if(pk.kind==="flight"){ item = FLIGHTS[pk.idx]; base = item.price; title = item.from + " ← " + item.to; dTitle = dispCity(item.from) + (curLang()==="ar" ? " ← " : " → ") + dispCity(item.to); who = dispStops(item.stops) + " • " + L.perPersonRound; img = item.img; ctx = {fromCity:item.from, toCity:item.to, sub:"sf_home_deals", pax:1, round:true}; }
       else if(pk.kind==="hotel"){ item = HOTELS[pk.idx]; base = item.price; title = item.name; dTitle = title; who = dispCity(item.city) + " • " + L.perNight; img = item.img; ctx = {hotelCity:item.city, hotelName:item.name, sub:"sf_home_deals"}; }
-      else { item = TRIPS[pk.idx]; base = item.price; title = item.name; dTitle = title; who = ufill(L.fullPackageDays, {days:item.days}); img = item.img; ctx = {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: item.city, sub:"sf_home_deals"}; }
+      else { item = TRIPS[pk.idx]; base = item.price; title = item.name; dTitle = title; who = ufill(L.fullPackageDays, {days:item.days}); img = item.img; ctx = {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: item.city, sub:"sf_home_deals", pax:1, round:true}; }
       var ovr = pk.kind==="flight" ? item.prov : null;
       var ch = cheapest(base, seedFor(pk.kind, pk.idx), pk.kind, ovr, ctx), pr = priciest(base, seedFor(pk.kind, pk.idx), pk.kind, ovr, ctx);
       var off = Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100);
@@ -861,9 +861,9 @@
       '<div class="meta-line"><span>🧳 '+dispBag(f.bag)+'</span>'+(f.nearby?'<span style="color:var(--blue);font-weight:800">'+L.nearbyAlt+'</span>':"")+'<span>'+ufill(L.comparedFlight, {n:PROVIDERS_BY_KIND.flight.length})+'</span></div></div>' +
       '<div class="rcard-side"><span class="save-badge">'+ufill(L.savedWord, {diff:fmtDiff(pr.price, ch.price)})+' <span class="pct">'+ufill(L.cheaperByPct, {pct:Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))})+'</span></span><span class="best-tag">'+ufill(L.cheapestAtTag, {prov:ch.name})+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
       '<span class="from-lbl">'+L.fromLbl+'</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">'+(tripType==="oneway"?L.perPersonOneWay:L.perPersonRound)+'</span>' +
-      '<a class="book-btn" data-bk-kind="flight" href="'+provURL(ch.name, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights"})+'" target="_blank" rel="sponsored noopener">'+L.viewDeal+'</a>' +
+      '<a class="book-btn" data-bk-kind="flight" href="'+provURL(ch.name, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights", pax:1})+'" target="_blank" rel="sponsored noopener">'+L.viewDeal+'</a>' +
       '<button class="compare-btn" data-compare="pc-f'+idx+'">'+L.hideCompare+'</button></div></div>' +
-      '<div class="prov-list open" id="pc-f'+idx+'">'+provRowsHTML(f.price, seed, 1, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights"}, f.prov)+'</div></article>';
+      '<div class="prov-list open" id="pc-f'+idx+'">'+provRowsHTML(f.price, seed, 1, "flight", {fromCity:f.from, toCity:f.to, sub:"sf_flights", pax:1}, f.prov)+'</div></article>';
   }
   function starsTxt(n){ if(!n) return ""; return "★".repeat(Math.max(0, Math.min(5, Math.round(n)))); }
   function ratingLabel(r){ if(r==null) return ""; var L = U(); return r>=9 ? L.rl9 : r>=8.5 ? L.rl85 : r>=8 ? L.rl8 : r>=7 ? L.rl7 : r>=6 ? L.rl6 : L.rlLow; } /* وصف التقييم مشتق من درجة التقييم نفسها فقط — لا عدد مراجعات مخترع */
@@ -893,9 +893,9 @@
       '<div class="meta-line" style="margin-top:2px"><span>'+t.note+'</span><span>'+L.ratingWord+' <b style="color:var(--gold)">★ '+t.rating+'</b></span></div></div>' +
       '<div class="rcard-side"><span class="save-badge">'+ufill(L.savedWord, {diff:fmtDiff(pr.price, ch.price)})+' <span class="pct">'+ufill(L.cheaperByPct, {pct:Math.max(1, Math.round((1 - fmtN(ch.price) / fmtN(pr.price)) * 100))})+'</span></span><span class="best-tag">'+ufill(L.cheapestAtTag, {prov:ch.name})+'</span><span class="side-old">'+fmt(pr.price)+'</span>' +
       '<span class="from-lbl">'+L.fromLbl+'</span><span class="side-price">'+fmt(ch.price)+'</span><span class="side-per">'+L.perPersonFullTrip+'</span>' +
-      '<a class="book-btn" data-bk-kind="trip" href="'+provURL(ch.name, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips"})+'" target="_blank" rel="sponsored noopener">'+L.viewDeal+'</a>' +
+      '<a class="book-btn" data-bk-kind="trip" href="'+provURL(ch.name, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips", pax:1, round:true})+'" target="_blank" rel="sponsored noopener">'+L.viewDeal+'</a>' +
       '<button class="compare-btn" data-compare="pc-t'+idx+'">'+L.hideCompare+'</button></div></div>' +
-      '<div class="prov-list open" id="pc-t'+idx+'">'+provRowsHTML(t.price, seed, 1, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips"})+'</div></article>';
+      '<div class="prov-list open" id="pc-t'+idx+'">'+provRowsHTML(t.price, seed, 1, "trip", {fromCity:cleanCity($("fromInput").value), toCity:t.city, sub:"sf_trips", pax:1, round:true})+'</div></article>';
   }
 
   /* ---------- search / render ---------- */
@@ -1714,12 +1714,12 @@
     return '<div class="ag-save">✓ ' + S.saveWord + ' ' + fmtDiff(pr.price, ch.price) + ' · ' + S.cheaperBy + ' ' + pct + '% · ' + S.atProv + ' ' + ch.name + '</div>';
   }
   /* نصوص البطاقات كما تُحفظ في المحادثة: الأرقام المقتبسة كاملة — لا عناصر نائبة */
-  function agPlainHotel(x, S){ var h = x.h, ch = cheapest(h.price, seedFor("hotel", x.idx), "hotel"), pr = priciest(h.price, seedFor("hotel", x.idx), "hotel"); return "[بطاقة فندق] " + h.name + " — " + h.city + " | " + S.fromLbl + " " + fmt(ch.price) + " (" + ch.name + ") | " + S.saveWord + " " + fmtDiff(pr.price, ch.price) + " | " + S.atProv + " " + ch.name; }
+  function agPlainHotel(x, S){ var h = x.h, hctx = {hotelCity:h.city, hotelName:h.name}, ch = cheapest(h.price, seedFor("hotel", x.idx), "hotel", null, hctx), pr = priciest(h.price, seedFor("hotel", x.idx), "hotel", null, hctx); return "[بطاقة فندق] " + h.name + " — " + h.city + " | " + S.fromLbl + " " + fmt(ch.price) + " (" + ch.name + ") | " + S.saveWord + " " + fmtDiff(pr.price, ch.price) + " | " + S.atProv + " " + ch.name; }
   function agPlainFlight(x, S){ var f = x.f, ch = cheapest(f.price, seedFor("flight", x.idx), "flight", f.prov), pr = priciest(f.price, seedFor("flight", x.idx), "flight", f.prov); return "[بطاقة رحلة] " + f.from + " ← " + f.to + " | " + S.fromLbl + " " + fmt(ch.price) + " (" + ch.name + ") | " + S.saveWord + " " + fmtDiff(pr.price, ch.price) + " | " + S.atProv + " " + ch.name; }
   function agPlainTrip(x, S){ var t = x.t, ch = cheapest(t.price, seedFor("trip", x.idx), "trip"), pr = priciest(t.price, seedFor("trip", x.idx), "trip"); return "[بطاقة رحلة منظمة] " + t.name + " | " + S.fromLbl + " " + fmt(ch.price) + " (" + ch.name + ") | " + S.saveWord + " " + fmtDiff(pr.price, ch.price) + " | " + S.atProv + " " + ch.name; }
   function agPlainLive(place, S){ return "[بحث حي] " + place.ar + " (" + place.country + ")"; }
   function agHotelCard(x, S){
-    var h = x.h, ch = cheapest(h.price, seedFor("hotel", x.idx), "hotel"), pr = priciest(h.price, seedFor("hotel", x.idx), "hotel");
+    var h = x.h, hctx = {hotelCity:h.city, hotelName:h.name}, ch = cheapest(h.price, seedFor("hotel", x.idx), "hotel", null, hctx), pr = priciest(h.price, seedFor("hotel", x.idx), "hotel", null, hctx);
     return '<div class="ag-card"><div class="ag-card-name">' + h.name + ' — ' + agDispCity(h.city) + '</div>' +
       '<div class="ag-card-meta">' + starsTxt(h.stars) + ' · ' + (h.rating!=null ? S.starsGuests + ' ★ ' + h.rating + '/10 · ' : '') + S.perNight + '</div>' +
       '<div class="ag-card-price"><span class="from">' + S.fromLbl + '</span> ' + fmt(ch.price) + ' <span class="old">' + fmt(pr.price) + '</span></div>' +
@@ -1734,8 +1734,8 @@
       '<div class="ag-card-meta">' + f.dep + ' ← ' + f.arr + ' · ' + f.durTxt + ' · ' + f.stops + ' · ★ ' + f.rating + '</div>' +
       '<div class="ag-card-price"><span class="from">' + S.fromLbl + '</span> ' + fmt(ch.price) + ' <span class="old">' + fmt(pr.price) + '</span></div>' +
       agSaveBadge(ch, pr, S) +
-      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(f.price, seedFor("flight", x.idx), 1, "flight", {fromCity: f.from, toCity: f.to, sub: "sf_chat"}, f.prov) + '</div>' +
-      '<a class="ag-book" data-bk-kind="flight" href="' + provURL(ch.name, "flight", {fromCity: f.from, toCity: f.to, sub: "sf_chat"}) + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
+      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(f.price, seedFor("flight", x.idx), 1, "flight", {fromCity: f.from, toCity: f.to, sub: "sf_chat", pax:1, round:true}, f.prov) + '</div>' +
+      '<a class="ag-book" data-bk-kind="flight" href="' + provURL(ch.name, "flight", {fromCity: f.from, toCity: f.to, sub: "sf_chat", pax:1, round:true}) + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
       '<div class="ag-honest">' + S.honesty + '</div></div>';
   }
   function agTripCard(x, S){
@@ -1744,8 +1744,8 @@
       '<div class="ag-card-meta">' + t.days + ' ' + S.daysWord + ' · ★ ' + t.rating + ' · ' + t.note + '</div>' +
       '<div class="ag-card-price"><span class="from">' + S.fromLbl + '</span> ' + fmt(ch.price) + ' <span class="old">' + fmt(pr.price) + '</span></div>' +
       agSaveBadge(ch, pr, S) +
-      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(t.price, seedFor("trip", x.idx), 1, "trip", {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: t.city, sub: "sf_chat"}) + '</div>' +
-      '<a class="ag-book" data-bk-kind="trip" href="' + provURL(ch.name, "trip", {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: t.city, sub: "sf_chat"}) + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
+      '<div class="ag-prov-title">' + S.provTitle + '</div><div class="prov-list open">' + provRowsHTML(t.price, seedFor("trip", x.idx), 1, "trip", {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: t.city, sub: "sf_chat", pax:1, round:true}) + '</div>' +
+      '<a class="ag-book" data-bk-kind="trip" href="' + provURL(ch.name, "trip", {fromCity: cleanCity($("fromInput").value) || "باريس", toCity: t.city, sub: "sf_chat", pax:1, round:true}) + '" target="_blank" rel="sponsored noopener">' + S.bookFlightBtn + '</a>' +
       '<div class="ag-honest">' + S.honesty + '</div></div>';
   }
   function agLiveCard(place, S){
