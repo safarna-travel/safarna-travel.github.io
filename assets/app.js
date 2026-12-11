@@ -2511,4 +2511,22 @@
   var cta = document.getElementById("giftBubbleCta");
   if(cta) cta.addEventListener("click", hide);
   window.setTimeout(function(){ bubble.hidden = false; mark(); }, 3000);
+
+  /* ---------- automatic offer expiry ----------
+     Any offer card carrying data-expires="YYYY-MM-DD" is hidden once that
+     date has fully passed (visitor's local day), so expired offers can
+     never stay live silently. Cards without the attribute are open-ended. */
+  function hideExpiredOffers(){
+    var today = new Date(); today.setHours(0,0,0,0);
+    document.querySelectorAll("[data-expires]").forEach(function(el){
+      var parts = (el.getAttribute("data-expires") || "").split("-");
+      if(parts.length !== 3) return;
+      var end = new Date(+parts[0], +parts[1]-1, +parts[2]);
+      if(today > end){ el.style.display = "none"; el.setAttribute("aria-hidden","true"); }
+    });
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", hideExpiredOffers);
+  } else { hideExpiredOffers(); }
+
 })();
